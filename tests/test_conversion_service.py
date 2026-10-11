@@ -25,3 +25,9 @@ def test_blank_pdf_to_excel_produces_valid_xlsx():
     result = pdf_to_xlsx(blank_pdf())
     workbook = load_workbook(BytesIO(result))
     assert workbook.sheetnames == ["Sayfa 1"]
+
+
+def test_fidelity_word_conversion_preserves_page_as_image():
+    result = pdf_to_docx(blank_pdf(), mode="fidelity")
+    document = Document(BytesIO(result))
+    assert len(document.inline_shapes) == 1

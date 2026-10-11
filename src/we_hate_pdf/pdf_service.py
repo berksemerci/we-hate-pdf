@@ -3,6 +3,7 @@ from __future__ import annotations
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PdfReadError
 
@@ -102,3 +103,50 @@ def split_pdf(document: bytes, groups_expression: str) -> bytes:
 
 def page_count(document: bytes) -> int:
     return len(_reader(document).pages)
+
+
+_COMPRESSION_PRESETS = {
+    "light": (84, 2400),
+    "balanced": (68, 1800),
+    "strong": (46, 1280),
+}
+
+
+def compress_pdf(document: bytes, level: str = "balanced") -> bytes:
+    """Reduce duplicate objects and recompress oversized images without removing pages."""
+    _reader(document)
+    if level not in _COMPRESSION_PRESETS:
+        raise PdfToolError("Geçersiz sıkıştırma seviyesi seçildi.")
+
+    quality, max_dimension = _COMPRESSION_PRESETS[level]
+    try:
+        writer = PdfWriter(clone_from=BytesIO(document))
+        for page in writer.pages:
+            try:
+                page.compress_content_streams()
+            except Exception:
+                pass
+            for image_file in list(page.images):
+                try:
+                    image = image_file.image.copy()
+                    if max(image.size) > max_dimension:
+                        image.thumbnail(
+                            (max_dimension, max_dimension),
+                            Image.Resampling.LANCZOS,
+                        )
+                    if image.mode not in {"RGB", "L"}:
+                        background = Image.new("RGB", image.size, "white")
+                        if "A" in image.getbands():
+                            background.paste(image, mask=image.getchannel("A"))
+                        else:
+                            background.paste(image.convert("RGB"))
+                        image = background
+                    image_file.replace(image, quality=quality)
+                except Exception:
+                    continue
+        writer.compress_identical_objects()
+        compressed = _write(writer)
+    except Exception as exc:
+        raise PdfToolError("PDF güvenli biçimde sıkıştırılamadı.") from exc
+
+    return compressed if len(compressed) < len(document) else document

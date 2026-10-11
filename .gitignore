@@ -10,6 +10,7 @@ __pycache__/
 .codex/
 dist/
 build/
+*.spec.bak
 *.pdf
 *.docx
 *.xlsx

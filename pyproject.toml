@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "we-hate-pdf"
-version = "0.1.0"
+version = "0.2.0"
 description = "Yerel, ücretsiz ve açık kaynaklı PDF araç kutusu"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,8 +13,10 @@ authors = [{ name = "We Hate PDF contributors" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "openpyxl>=3.1,<4",
+  "Pillow>=10,<13",
   "pdfplumber>=0.11,<1",
   "pypdf>=5,<7",
+  "pypdfium2>=4.30,<6",
   "python-docx>=1.1,<2",
   "python-multipart>=0.0.18,<1",
   "uvicorn[standard]>=0.34,<1",
@@ -25,6 +27,9 @@ dev = [
   "httpx>=0.28,<1",
   "pytest>=8,<10",
   "ruff>=0.11,<1",
+]
+build = [
+  "pyinstaller>=6.11,<7",
 ]
 
 [project.scripts]

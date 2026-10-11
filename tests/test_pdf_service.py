@@ -5,7 +5,13 @@ import pytest
 from pypdf import PdfReader, PdfWriter
 
 from we_hate_pdf.errors import PdfToolError
-from we_hate_pdf.pdf_service import compose_pdfs, merge_pdfs, organize_pdf, split_pdf
+from we_hate_pdf.pdf_service import (
+    compose_pdfs,
+    compress_pdf,
+    merge_pdfs,
+    organize_pdf,
+    split_pdf,
+)
 
 
 def make_pdf(page_count: int, width_offset: int = 0) -> bytes:
@@ -55,3 +61,13 @@ def test_split_returns_one_pdf_per_group():
 def test_invalid_pdf_has_safe_error():
     with pytest.raises(PdfToolError, match="geçerli veya okunabilir"):
         merge_pdfs([b"not a pdf", make_pdf(1)])
+
+
+def test_compress_returns_a_valid_pdf_with_same_pages():
+    result = compress_pdf(make_pdf(3), "balanced")
+    assert len(PdfReader(BytesIO(result)).pages) == 3
+
+
+def test_compress_rejects_unknown_level():
+    with pytest.raises(PdfToolError, match="sıkıştırma seviyesi"):
+        compress_pdf(make_pdf(1), "maximum")

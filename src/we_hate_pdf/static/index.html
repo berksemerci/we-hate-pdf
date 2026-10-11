@@ -4,99 +4,208 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Dosyalarınızı cihazınızdan çıkarmadan PDF düzenleyin." />
+    <meta name="theme-color" content="#11120f" />
     <title>We Hate PDF — PDF işi uzamasın</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
     <header class="site-header">
       <a class="brand" href="/" aria-label="We Hate PDF ana sayfa">
-        <span class="brand-mark" aria-hidden="true">W</span>
-        <span>WE HATE <strong>PDF</strong></span>
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-copy">WE HATE <strong>PDF</strong></span>
       </a>
-      <div class="privacy-pill"><span></span> %100 yerel işlem</div>
+      <div class="header-actions">
+        <div class="privacy-pill"><span></span> Dosyalar cihazında kalır</div>
+      </div>
     </header>
 
     <main>
       <section class="hero">
-        <p class="eyebrow">PDF İŞİ UZAMASIN</p>
-        <h1>PDF’lerle uğraşmayı<br /><em>kimse sevmez.</em></h1>
-        <p class="hero-copy">
-          Birleştir, böl, sayfaları düzenle veya Word ve Excel’e aktar.
-          Üyelik yok. Bulut yok. Dosyaların yalnızca sende.
-        </p>
+        <div class="hero-copy-wrap">
+          <p class="eyebrow"><span>●</span> ÜCRETSİZ · AÇIK KAYNAK · YEREL</p>
+          <h1>PDF işlerini<br /><em>akışına bırak.</em></h1>
+          <p class="hero-copy">
+            Belgelerini birleştir, akıllı kurallarla böl, sayfaları görsel bir akışta
+            yeniden düzenle. Hesap yok, yükleme yok, bekleme yok.
+          </p>
+          <a class="hero-cta" href="#workspace">Çalışmaya başla <span>↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="paper paper-back"><span>03</span></div>
+          <div class="paper paper-mid"><span>02</span></div>
+          <div class="paper paper-front">
+            <div class="paper-top"><span>PDF</span><b>01</b></div>
+            <div class="paper-lines"><i></i><i></i><i></i><i></i></div>
+            <div class="paper-stamp">YEREL</div>
+          </div>
+          <span class="orbit orbit-one">BİRLEŞTİR</span>
+          <span class="orbit orbit-two">DÜZENLE</span>
+        </div>
       </section>
 
-      <section class="workspace" aria-labelledby="tools-title">
-        <div class="section-heading">
+      <section id="workspace" class="workspace" aria-labelledby="tools-title">
+        <div class="workspace-intro">
           <div>
-            <p class="eyebrow">ARAÇ KUTUSU</p>
-            <h2 id="tools-title">Ne yapmak istiyorsun?</h2>
+            <p class="eyebrow">PDF ÇALIŞMA ALANI</p>
+            <h2 id="tools-title">Belgeniz için bir işlem seçin.</h2>
+            <p class="workspace-description">Tüm araçlar cihazınızda çalışır; dosyalarınız dışarı aktarılmaz.</p>
           </div>
-          <p>Bir araç seç, dosyanı bırak, sonucu indir.</p>
+          <div class="local-note">
+            <span class="local-icon">⌁</span>
+            <p><strong>Yerel ve gizli</strong><small>Dosyaların bu bilgisayardan ayrılmaz.</small></p>
+          </div>
         </div>
 
-        <div class="tools" role="tablist" aria-label="PDF araçları">
-          <button class="tool active" role="tab" aria-selected="true" data-tool="merge">
-            <span class="tool-icon">↗</span><span><b>Birleştir</b><small>PDF’leri tek dosya yap</small></span>
-          </button>
-          <button class="tool" role="tab" aria-selected="false" data-tool="split">
-            <span class="tool-icon">✂</span><span><b>Böl</b><small>Sayfa gruplarını ayır</small></span>
-          </button>
-          <button class="tool" role="tab" aria-selected="false" data-tool="organize">
-            <span class="tool-icon">≡</span><span><b>Sayfalar</b><small>Sil, sırala, çoğalt</small></span>
-          </button>
-          <button class="tool" role="tab" aria-selected="false" data-tool="word">
-            <span class="tool-icon type-icon">W</span><span><b>Word’e aktar</b><small>Metni DOCX’e çıkar</small></span>
-          </button>
-          <button class="tool" role="tab" aria-selected="false" data-tool="excel">
-            <span class="tool-icon type-icon">X</span><span><b>Excel’e aktar</b><small>Tabloları XLSX’e çıkar</small></span>
-          </button>
+        <div class="app-shell">
+          <nav class="tools" role="tablist" aria-label="PDF araçları" aria-orientation="horizontal">
+            <p class="nav-label">ARAÇLAR</p>
+            <button id="tool-merge" class="tool active" role="tab" aria-selected="true" aria-controls="upload-form" tabindex="0" data-tool="merge">
+              <span class="tool-icon" aria-hidden="true">⌘</span>
+              <span class="tool-copy"><b>Birleştir</b><small>PDF’leri tek dosyada topla</small></span><span class="tool-index" aria-hidden="true">01</span>
+            </button>
+            <button id="tool-split" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="split">
+              <span class="tool-icon" aria-hidden="true">✂</span>
+              <span class="tool-copy"><b>Akıllı böl</b><small>Sayfaları kurallarla ayır</small></span><span class="tool-index" aria-hidden="true">02</span>
+            </button>
+            <button id="tool-organize" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="organize">
+              <span class="tool-icon" aria-hidden="true">▦</span>
+              <span class="tool-copy"><b>Sayfa düzenle</b><small>Sil, ekle ve yeniden sırala</small></span><span class="tool-index" aria-hidden="true">03</span>
+            </button>
+            <button id="tool-compress" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="compress">
+              <span class="tool-icon" aria-hidden="true">⇲</span>
+              <span class="tool-copy"><b>PDF sıkıştır</b><small>Dosya boyutunu küçült</small></span><span class="tool-index" aria-hidden="true">04</span>
+            </button>
+            <button id="tool-word" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="word">
+              <span class="tool-icon type-icon" aria-hidden="true">W</span>
+              <span class="tool-copy"><b>Word’e aktar</b><small>Düzenlenebilir DOCX oluştur</small></span><span class="tool-index" aria-hidden="true">05</span>
+            </button>
+            <button id="tool-excel" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="excel">
+              <span class="tool-icon type-icon" aria-hidden="true">X</span>
+              <span class="tool-copy"><b>Excel’e aktar</b><small>Tabloları XLSX’e dönüştür</small></span><span class="tool-index" aria-hidden="true">06</span>
+            </button>
+          </nav>
+
+          <form id="upload-form" class="panel" role="tabpanel" aria-labelledby="tool-merge">
+            <header class="panel-head">
+              <div>
+                <span id="step-label" class="step">01 / BİRLEŞTİR</span>
+                <h3 id="panel-title">PDF’lerini birleştir</h3>
+                <p id="panel-description">Dosyaları istediğin sıraya getir; tek ve temiz bir PDF oluştur.</p>
+              </div>
+              <span id="selection-summary" class="selection-summary">Henüz dosya yok</span>
+            </header>
+
+            <label id="dropzone" class="dropzone">
+              <input id="file-input" name="files" type="file" accept="application/pdf,.pdf" multiple />
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+              </span>
+              <span class="drop-copy"><strong>PDF’leri buraya sürükle</strong><small>veya cihazından seçmek için tıkla</small></span>
+              <span class="browse-button">DOSYA SEÇ</span>
+            </label>
+
+            <section id="queue-section" class="queue-section" hidden>
+              <div class="subhead">
+                <div><span class="subhead-index">01</span><div><h4 id="queue-title">Dosya sırası</h4><p id="queue-help">Sıralamak için kartları sürükleyebilirsin.</p></div></div>
+                <button id="clear-files" class="text-button danger" type="button">Tümünü temizle</button>
+              </div>
+              <div id="file-list" class="file-list" aria-live="polite"></div>
+            </section>
+
+            <section id="split-options" class="feature-section" hidden>
+              <div class="subhead">
+                <div><span class="subhead-index">02</span><div><h4>Bölme kuralı</h4><p>Belgenin nasıl parçalara ayrılacağını seç.</p></div></div>
+              </div>
+              <div class="choice-grid" role="radiogroup" aria-label="Bölme yöntemi">
+                <button type="button" class="choice active" data-split-mode="every" aria-pressed="true"><span>1</span><b>Her sayfa</b><small>Her sayfa ayrı PDF</small></button>
+                <button type="button" class="choice" data-split-mode="chunk" aria-pressed="false"><span>N</span><b>Her N sayfa</b><small>Eşit aralıklarla böl</small></button>
+                <button type="button" class="choice" data-split-mode="after" aria-pressed="false"><span>↳</span><b>Sayfadan sonra</b><small>Kesim noktalarını seç</small></button>
+                <button type="button" class="choice" data-split-mode="custom" aria-pressed="false"><span>✦</span><b>Özel gruplar</b><small>Tam kontrol</small></button>
+              </div>
+              <div id="split-fields" class="split-fields">
+                <div class="field-row" data-mode-panel="every">
+                  <div class="field-note"><span>✓</span><p><b>Sayfalar tek tek dışa aktarılacak.</b><small>Sonuç dosyaları bir ZIP arşivinde sunulur.</small></p></div>
+                </div>
+                <label class="field-row" data-mode-panel="chunk" hidden>
+                  <span>Her dosyada kaç sayfa olsun?</span>
+                  <div class="input-with-suffix"><input id="chunk-size" type="number" min="1" value="2" inputmode="numeric" /><i>sayfa</i></div>
+                </label>
+                <label class="field-row" data-mode-panel="after" hidden>
+                  <span>Hangi sayfalardan sonra bölünsün?</span>
+                  <input id="split-after" type="text" inputmode="numeric" placeholder="Örn. 3, 7, 12" autocomplete="off" />
+                  <small>Virgülle ayır. Örn. 3 ve 7 → 1–3, 4–7, 8–son.</small>
+                </label>
+                <label class="field-row" data-mode-panel="custom" hidden>
+                  <span>Sayfa grupları</span>
+                  <input id="custom-groups" type="text" placeholder="Örn. 1-3; 4,6; 5" autocomplete="off" />
+                  <small>Grupları noktalı virgülle, sayfaları virgülle ayır.</small>
+                </label>
+              </div>
+              <div class="split-preview"><span>ÇIKTI PLANI</span><p id="split-preview-text">Bir PDF seçtiğinde plan burada görünecek.</p></div>
+            </section>
+
+            <section id="organize-options" class="feature-section organize-section" hidden>
+              <div class="subhead">
+                <div><span class="subhead-index">02</span><div><h4>Kaynak sayfalar</h4><p>Eklemek için bir sayfaya dokun veya “Tümünü ekle”yi kullan.</p></div></div>
+              </div>
+              <div id="source-library" class="source-library"></div>
+
+              <div class="subhead output-head">
+                <div><span class="subhead-index">03</span><div><h4>Yeni PDF akışı</h4><p>Kartları sürükle; sil, çoğalt veya başka bir sayfayla değiştir.</p></div></div>
+                <div class="sequence-actions">
+                  <button id="reverse-pages" class="text-button" type="button">Sırayı ters çevir</button>
+                  <button id="clear-pages" class="text-button danger" type="button">Akışı temizle</button>
+                </div>
+              </div>
+              <div id="replace-notice" class="replace-notice" hidden><span></span><p><b>Değiştirilecek sayfa seçildi.</b> Yukarıdaki kaynaklardan yeni sayfayı seç.</p><button type="button" id="cancel-replace">İptal</button></div>
+              <div id="page-sequence" class="page-sequence" aria-live="polite"></div>
+            </section>
+
+            <section id="conversion-options" class="feature-section" hidden>
+              <div class="subhead">
+                <div><span class="subhead-index">02</span><div><h4>Dönüşüm yaklaşımı</h4><p>Belgenin kullanım amacına uygun çıktı türünü seç.</p></div></div>
+              </div>
+              <div class="mode-grid" role="radiogroup" aria-label="Dönüşüm yaklaşımı">
+                <button type="button" class="mode-card active" data-conversion-mode="fidelity" aria-pressed="true">
+                  <span class="mode-check">✓</span><b>Görünümü koru</b><small>Önerilen</small>
+                  <p>Karmaşık yerleşim, grafik, tablo ve görselleri sayfa görünümüyle korur.</p>
+                </button>
+                <button type="button" class="mode-card" data-conversion-mode="editable" aria-pressed="false">
+                  <span class="mode-check">Aa</span><b>Düzenlenebilir içerik</b><small>Esnek</small>
+                  <p>Metin, tablo ve görselleri ayrı nesnelere dönüştürür; düzen biraz değişebilir.</p>
+                </button>
+              </div>
+              <p class="mode-hint"><b>İpucu:</b> Taranmış veya tasarımı yoğun belgelerde “Görünümü koru”; metin üzerinde çalışacaksan “Düzenlenebilir içerik” seç.</p>
+            </section>
+
+            <section id="compression-options" class="feature-section" hidden>
+              <div class="subhead">
+                <div><span class="subhead-index">02</span><div><h4>Sıkıştırma seviyesi</h4><p>Dosya boyutu ile görüntü kalitesi arasındaki dengeyi seç.</p></div></div>
+              </div>
+              <div class="preset-grid" role="radiogroup" aria-label="Sıkıştırma seviyesi">
+                <button type="button" class="preset-card" data-compression-level="light" aria-pressed="false"><b>Hafif</b><span>En yüksek kalite</span><small>Baskı ve arşiv için</small></button>
+                <button type="button" class="preset-card active" data-compression-level="balanced" aria-pressed="true"><b>Dengeli</b><span>Önerilen</span><small>Günlük paylaşım için</small></button>
+                <button type="button" class="preset-card" data-compression-level="strong" aria-pressed="false"><b>Güçlü</b><span>En küçük dosya</span><small>E-posta ve web için</small></button>
+              </div>
+              <p class="mode-hint">Metin ve sayfa yapısı korunur. Görseller seçilen seviyeye göre yeniden örneklenir.</p>
+            </section>
+
+            <div id="message" class="message" role="status" aria-live="assertive" hidden></div>
+
+            <footer class="panel-footer">
+              <p><span aria-hidden="true">⌁</span> İşlem bu cihazda, yerel sunucunda gerçekleşir.</p>
+              <button id="submit-button" class="primary-button" type="submit" disabled>
+                <span id="button-label">PDF’LERİ BİRLEŞTİR</span><span class="button-arrow" aria-hidden="true">→</span>
+              </button>
+            </footer>
+          </form>
         </div>
-
-        <form id="upload-form" class="panel">
-          <div class="panel-copy">
-            <span id="step-label" class="step">01 / DOSYALAR</span>
-            <h3 id="panel-title">PDF’lerini birleştir</h3>
-            <p id="panel-description">Dosyalar, seçtiğin sırayla tek bir PDF’e dönüşür.</p>
-          </div>
-
-          <label id="dropzone" class="dropzone">
-            <input id="file-input" name="files" type="file" accept="application/pdf,.pdf" multiple />
-            <span class="plus">+</span>
-            <strong>PDF’leri buraya bırak</strong>
-            <span>veya cihazından seç</span>
-            <small>En fazla 100 MB / dosya</small>
-          </label>
-
-          <div id="file-list" class="file-list" aria-live="polite"></div>
-
-          <div id="options" class="options" hidden>
-            <label for="range-input" id="range-label">Sayfa grupları</label>
-            <input id="range-input" type="text" autocomplete="off" />
-            <p id="range-help" class="input-help"></p>
-          </div>
-
-          <div id="message" class="message" aria-live="assertive" hidden></div>
-          <button id="submit-button" class="primary-button" type="submit" disabled>
-            <span id="button-label">PDF’LERİ BİRLEŞTİR</span><span aria-hidden="true">→</span>
-          </button>
-        </form>
       </section>
 
-      <section class="promise">
-        <p class="eyebrow">BİZİM SÖZÜMÜZ</p>
-        <div class="promise-grid">
-          <h2>Dosyan senin.<br />Öyle de kalacak.</h2>
-          <div class="promise-items">
-            <article><span>01</span><h3>Sunucuya yükleme yok</h3><p>Uygulama kendi bilgisayarında çalışır.</p></article>
-            <article><span>02</span><h3>Üyelik ve takip yok</h3><p>Hesap, reklam veya analiz kodu bulunmaz.</p></article>
-            <article><span>03</span><h3>Açık kaynak</h3><p>Kodu inceleyebilir, değiştirebilir ve paylaşabilirsin.</p></article>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <footer><span>WE HATE PDF</span><span>Made for people who have better things to do.</span></footer>
+    <footer class="site-footer"><span>WE HATE <b>PDF</b></span><span>PDF işi uzamasın.</span><span>Yerel · Ücretsiz · Açık kaynak</span></footer>
     <script src="/static/app.js" defer></script>
   </body>
 </html>

@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .conversion_service import pdf_to_docx, pdf_to_xlsx
 from .errors import PdfToolError
-from .pdf_service import compose_pdfs, merge_pdfs, page_count, split_pdf
+from .pdf_service import compose_pdfs, compress_pdf, merge_pdfs, page_count, split_pdf
 
 MAX_FILE_SIZE = 100 * 1024 * 1024
 STATIC_DIR = Path(__file__).parent / "static"
@@ -18,7 +18,8 @@ app = FastAPI(
     title="We Hate PDF",
     description="Yerel ve açık kaynaklı PDF araç kutusu",
     version=__version__,
-    docs_url="/api/docs",
+    docs_url=None,
+    redoc_url=None,
 )
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -41,11 +42,18 @@ async def read_upload(file: UploadFile) -> bytes:
     return b"".join(chunks)
 
 
-def download(data: bytes, media_type: str, filename: str) -> Response:
+def download(
+    data: bytes,
+    media_type: str,
+    filename: str,
+    extra_headers: dict[str, str] | None = None,
+) -> Response:
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+    headers.update(extra_headers or {})
     return Response(
         content=data,
         media_type=media_type,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=headers,
     )
 
 
@@ -87,8 +95,10 @@ async def split(file: UploadFile = File(...), groups: str = Form(...)) -> Respon
 
 
 @app.post("/api/convert/word")
-async def convert_word(file: UploadFile = File(...)) -> Response:
-    result = pdf_to_docx(await read_upload(file))
+async def convert_word(
+    file: UploadFile = File(...), mode: str = Form("editable")
+) -> Response:
+    result = pdf_to_docx(await read_upload(file), mode=mode)
     return download(
         result,
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -103,4 +113,21 @@ async def convert_excel(file: UploadFile = File(...)) -> Response:
         result,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "donusturulmus.xlsx",
+    )
+
+
+@app.post("/api/compress")
+async def compress(file: UploadFile = File(...), level: str = Form("balanced")) -> Response:
+    document = await read_upload(file)
+    result = compress_pdf(document, level=level)
+    saved_percent = max(0, round((1 - len(result) / len(document)) * 100)) if document else 0
+    return download(
+        result,
+        "application/pdf",
+        "sikistirilmis.pdf",
+        {
+            "X-Original-Size": str(len(document)),
+            "X-Output-Size": str(len(result)),
+            "X-Saved-Percent": str(saved_percent),
+        },
     )
