@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "we-hate-pdf"
+version = "0.1.0"
+description = "Yerel, ücretsiz ve açık kaynaklı PDF araç kutusu"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "We Hate PDF contributors" }]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "openpyxl>=3.1,<4",
+  "pdfplumber>=0.11,<1",
+  "pypdf>=5,<7",
+  "python-docx>=1.1,<2",
+  "python-multipart>=0.0.18,<1",
+  "uvicorn[standard]>=0.34,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.28,<1",
+  "pytest>=8,<10",
+  "ruff>=0.11,<1",
+]
+
+[project.scripts]
+we-hate-pdf = "we_hate_pdf.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/we_hate_pdf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

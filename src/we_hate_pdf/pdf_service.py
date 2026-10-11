@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+from io import BytesIO
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PdfReadError
+
+from .errors import PdfToolError
+from .ranges import parse_page_range, parse_split_groups
+
+
+def _reader(data: bytes) -> PdfReader:
+    if not data:
+        raise PdfToolError("PDF dosyası boş.")
+    try:
+        reader = PdfReader(BytesIO(data))
+        if reader.is_encrypted:
+            raise PdfToolError("Parolalı PDF dosyaları henüz desteklenmiyor.")
+        if not reader.pages:
+            raise PdfToolError("PDF dosyasında sayfa bulunamadı.")
+        return reader
+    except PdfToolError:
+        raise
+    except (PdfReadError, OSError, ValueError) as exc:
+        raise PdfToolError("Dosya geçerli veya okunabilir bir PDF değil.") from exc
+
+
+def _write(writer: PdfWriter) -> bytes:
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+def merge_pdfs(documents: list[bytes]) -> bytes:
+    if len(documents) < 2:
+        raise PdfToolError("Birleştirmek için en az iki PDF seçin.")
+    writer = PdfWriter()
+    for document in documents:
+        reader = _reader(document)
+        for page in reader.pages:
+            writer.add_page(page)
+    return _write(writer)
+
+
+def organize_pdf(document: bytes, page_order: str) -> bytes:
+    """Keep, remove, duplicate, or reorder pages using a range expression."""
+    reader = _reader(document)
+    indexes = parse_page_range(page_order, len(reader.pages))
+    if not indexes:
+        raise PdfToolError("Çıktıda en az bir sayfa olmalı.")
+    writer = PdfWriter()
+    for index in indexes:
+        writer.add_page(reader.pages[index])
+    return _write(writer)
+
+
+def compose_pdfs(documents: list[bytes], composition: str) -> bytes:
+    """Compose pages from multiple PDFs using ``1:1-3; 2:all; 1:4`` syntax."""
+    if not documents:
+        raise PdfToolError("En az bir PDF seçin.")
+    readers = [_reader(document) for document in documents]
+    parts = [part.strip() for part in composition.split(";") if part.strip()]
+    if not parts:
+        raise PdfToolError("Yeni sayfa sırasını yazın.")
+
+    writer = PdfWriter()
+    for part in parts:
+        if ":" not in part:
+            raise PdfToolError(
+                f"Geçersiz sıra: {part!r}. Dosya numarasını '1:1-3' şeklinde yazın."
+            )
+        source_text, page_expression = (value.strip() for value in part.split(":", 1))
+        try:
+            source_index = int(source_text) - 1
+        except ValueError as exc:
+            raise PdfToolError(f"Geçersiz dosya numarası: {source_text!r}") from exc
+        if source_index < 0 or source_index >= len(readers):
+            raise PdfToolError(
+                f"{source_index + 1}. dosya seçili değil. Toplam {len(readers)} dosya var."
+            )
+        reader = readers[source_index]
+        for page_index in parse_page_range(page_expression, len(reader.pages)):
+            writer.add_page(reader.pages[page_index])
+    if not writer.pages:
+        raise PdfToolError("Çıktıda en az bir sayfa olmalı.")
+    return _write(writer)
+
+
+def split_pdf(document: bytes, groups_expression: str) -> bytes:
+    reader = _reader(document)
+    groups = parse_split_groups(groups_expression, len(reader.pages))
+    archive = BytesIO()
+    with ZipFile(archive, "w", compression=ZIP_DEFLATED) as zip_file:
+        for group_number, indexes in enumerate(groups, start=1):
+            writer = PdfWriter()
+            for index in indexes:
+                writer.add_page(reader.pages[index])
+            zip_file.writestr(f"bolum-{group_number}.pdf", _write(writer))
+    return archive.getvalue()
+
+
+def page_count(document: bytes) -> int:
+    return len(_reader(document).pages)

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Dosyalarınızı cihazınızdan çıkarmadan PDF düzenleyin." />
+    <title>We Hate PDF — PDF işi uzamasın</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="We Hate PDF ana sayfa">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>WE HATE <strong>PDF</strong></span>
+      </a>
+      <div class="privacy-pill"><span></span> %100 yerel işlem</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">PDF İŞİ UZAMASIN</p>
+        <h1>PDF’lerle uğraşmayı<br /><em>kimse sevmez.</em></h1>
+        <p class="hero-copy">
+          Birleştir, böl, sayfaları düzenle veya Word ve Excel’e aktar.
+          Üyelik yok. Bulut yok. Dosyaların yalnızca sende.
+        </p>
+      </section>
+
+      <section class="workspace" aria-labelledby="tools-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ARAÇ KUTUSU</p>
+            <h2 id="tools-title">Ne yapmak istiyorsun?</h2>
+          </div>
+          <p>Bir araç seç, dosyanı bırak, sonucu indir.</p>
+        </div>
+
+        <div class="tools" role="tablist" aria-label="PDF araçları">
+          <button class="tool active" role="tab" aria-selected="true" data-tool="merge">
+            <span class="tool-icon">↗</span><span><b>Birleştir</b><small>PDF’leri tek dosya yap</small></span>
+          </button>
+          <button class="tool" role="tab" aria-selected="false" data-tool="split">
+            <span class="tool-icon">✂</span><span><b>Böl</b><small>Sayfa gruplarını ayır</small></span>
+          </button>
+          <button class="tool" role="tab" aria-selected="false" data-tool="organize">
+            <span class="tool-icon">≡</span><span><b>Sayfalar</b><small>Sil, sırala, çoğalt</small></span>
+          </button>
+          <button class="tool" role="tab" aria-selected="false" data-tool="word">
+            <span class="tool-icon type-icon">W</span><span><b>Word’e aktar</b><small>Metni DOCX’e çıkar</small></span>
+          </button>
+          <button class="tool" role="tab" aria-selected="false" data-tool="excel">
+            <span class="tool-icon type-icon">X</span><span><b>Excel’e aktar</b><small>Tabloları XLSX’e çıkar</small></span>
+          </button>
+        </div>
+
+        <form id="upload-form" class="panel">
+          <div class="panel-copy">
+            <span id="step-label" class="step">01 / DOSYALAR</span>
+            <h3 id="panel-title">PDF’lerini birleştir</h3>
+            <p id="panel-description">Dosyalar, seçtiğin sırayla tek bir PDF’e dönüşür.</p>
+          </div>
+
+          <label id="dropzone" class="dropzone">
+            <input id="file-input" name="files" type="file" accept="application/pdf,.pdf" multiple />
+            <span class="plus">+</span>
+            <strong>PDF’leri buraya bırak</strong>
+            <span>veya cihazından seç</span>
+            <small>En fazla 100 MB / dosya</small>
+          </label>
+
+          <div id="file-list" class="file-list" aria-live="polite"></div>
+
+          <div id="options" class="options" hidden>
+            <label for="range-input" id="range-label">Sayfa grupları</label>
+            <input id="range-input" type="text" autocomplete="off" />
+            <p id="range-help" class="input-help"></p>
+          </div>
+
+          <div id="message" class="message" aria-live="assertive" hidden></div>
+          <button id="submit-button" class="primary-button" type="submit" disabled>
+            <span id="button-label">PDF’LERİ BİRLEŞTİR</span><span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="promise">
+        <p class="eyebrow">BİZİM SÖZÜMÜZ</p>
+        <div class="promise-grid">
+          <h2>Dosyan senin.<br />Öyle de kalacak.</h2>
+          <div class="promise-items">
+            <article><span>01</span><h3>Sunucuya yükleme yok</h3><p>Uygulama kendi bilgisayarında çalışır.</p></article>
+            <article><span>02</span><h3>Üyelik ve takip yok</h3><p>Hesap, reklam veya analiz kodu bulunmaz.</p></article>
+            <article><span>03</span><h3>Açık kaynak</h3><p>Kodu inceleyebilir, değiştirebilir ve paylaşabilirsin.</p></article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>WE HATE PDF</span><span>Made for people who have better things to do.</span></footer>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
