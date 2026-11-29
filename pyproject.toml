@@ -20,6 +20,8 @@ dependencies = [
   "python-docx>=1.1,<2",
   "python-multipart>=0.0.18,<1",
   "reportlab>=4.2,<5",
+  # cryptography (pulled in by pdfminer) stopped shipping Intel-macOS wheels after 48.x.
+  "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
   "pywebview>=5.3",
   # Linux desktop window uses Qt WebEngine (LGPL PySide6); Windows/macOS use the OS webview.
   "pywebview[pyside6]>=5.3; sys_platform == 'linux'",
