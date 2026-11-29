@@ -51,8 +51,6 @@ jobs:
             label: Windows x64
           - os: macos-latest
             label: macOS Apple Silicon
-          - os: macos-15-intel
-            label: macOS Intel
           - os: ubuntu-22.04
             label: Linux x86_64
     runs-on: ${{ matrix.os }}

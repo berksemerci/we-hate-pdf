@@ -65,8 +65,7 @@ Hedef bilgisayarda Python gerekmez.
 |---|---|---|
 | 🪟 Windows 10/11 (x64) | `WeHatePDF-<sürüm>-windows-x64-setup.exe` | Kurulum sihirbazı; yönetici izni gerekmez |
 | 🪟 Windows (taşınabilir) | `WeHatePDF-<sürüm>-windows-x64-portable.zip` | Kurulum gerektirmez |
-| 🍎 macOS 11+ Apple Silicon | `WeHatePDF-<sürüm>-macos-arm64.dmg` | M1/M2/M3/M4 |
-| 🍎 macOS 11+ Intel | `WeHatePDF-<sürüm>-macos-x86_64.dmg` | |
+| 🍎 macOS 11+ Apple Silicon | `WeHatePDF-<sürüm>-macos-arm64.dmg` | M1–M4; Intel Mac için kaynak koddan çalıştırın |
 | 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.AppImage` | Çoğu dağıtımda doğrudan çalışır |
 | 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.tar.gz` | Arşivden çalıştırma |
 
@@ -147,7 +146,7 @@ uv run python scripts/build.py
 ## 🚀 Sürüm yayımlama
 
 `.github/workflows/build-executables.yml` her push ve PR'da üç işletim sisteminde testleri
-çalıştırır; ardından Windows x64, macOS Apple Silicon, macOS Intel ve Linux x86_64 paketlerini
+çalıştırır; ardından Windows x64, macOS Apple Silicon (`macos-latest`) ve Linux x86_64 paketlerini
 derleyip smoke testinden geçirir. `v*` etiketi gönderildiğinde tüm paketler ve
 `SHA256SUMS.txt` otomatik olarak GitHub Release'e eklenir:
 
