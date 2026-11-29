@@ -96,7 +96,8 @@ def package_windows(v: str) -> list[Path]:
 # ───────────── macOS ─────────────
 def package_macos(v: str) -> list[Path]:
     app = DIST / f"{APP_NAME}.app"
-    identity = os.environ.get("MACOS_CODESIGN_IDENTITY", "-")
+    # Unset GitHub secrets arrive as empty strings; fall back to ad-hoc signing.
+    identity = os.environ.get("MACOS_CODESIGN_IDENTITY", "").strip() or "-"
     sign = ["codesign", "--force", "--deep", "--timestamp", "--options", "runtime", "-s", identity]
     if identity == "-":
         sign = ["codesign", "--force", "--deep", "-s", "-"]  # ad-hoc: required on Apple Silicon
@@ -115,7 +116,7 @@ def package_macos(v: str) -> list[Path]:
     )
     if identity != "-":
         run("codesign", "--force", "--timestamp", "-s", identity, dmg)
-        apple_id = os.environ.get("APPLE_ID")
+        apple_id = os.environ.get("APPLE_ID", "").strip()
         if apple_id:
             run(
                 "xcrun", "notarytool", "submit", dmg, "--wait",
