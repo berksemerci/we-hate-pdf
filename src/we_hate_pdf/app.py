@@ -15,17 +15,30 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .conversion_service import pdf_to_docx, pdf_to_xlsx
 from .errors import PdfToolError
+from .i18n import language, suffix, translate
+from .ocr import find_tesseract, ocr_pdf, ocr_status
 from .pdf_service import compose_pdfs, compress_pdf, merge_pdfs, page_count, split_pdf
 from .preview import PDFIUM_LOCK, render_thumbnail
 from .store import MemoryStore
+from .tools_service import (
+    StampOptions,
+    images_to_pdf,
+    pdf_to_images,
+    read_metadata,
+    stamp_pdf,
+    write_metadata,
+)
+from .updates import check_for_update
 
 MAX_FILE_SIZE = 100 * 1024 * 1024
+MAX_IMAGES = 100
 STATIC_DIR = Path(__file__).parent / "static"
 
 PDF_TYPE = "application/pdf"
 ZIP_TYPE = "application/zip"
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+IMAGE_TYPES = {"png": "image/png", "jpg": "image/jpeg", "zip": ZIP_TYPE}
 
 app = FastAPI(
     title="We Hate PDF",
@@ -49,9 +62,18 @@ thumbnails = MemoryStore(max_bytes=64 * 1024 * 1024, max_items=4000)
 _thumbnail_keys: dict[tuple[str, int, int], str] = {}
 
 
+def lang(request: Request) -> str:
+    """UI language sent by the front end (``X-Lang: en``); Turkish by default."""
+    return language(request.headers.get("x-lang"))
+
+
 @app.exception_handler(PdfToolError)
-async def pdf_error_handler(_request: Request, exc: PdfToolError) -> JSONResponse:
-    return JSONResponse(status_code=422, content={"detail": str(exc)})
+async def pdf_error_handler(request: Request, exc: PdfToolError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": translate(str(exc), lang(request))})
+
+
+def not_found(request: Request, message: str) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": translate(message, lang(request))})
 
 
 @app.middleware("http")
@@ -64,9 +86,7 @@ async def security_headers(request: Request, call_next: Callable) -> Response:
     return response
 
 
-async def read_upload(file: UploadFile) -> bytes:
-    if file.content_type not in {PDF_TYPE, "application/octet-stream", "", None}:
-        raise PdfToolError(f"{file.filename or 'Dosya'} bir PDF gibi görünmüyor.")
+async def _read_limited(file: UploadFile) -> bytes:
     chunks: list[bytes] = []
     total = 0
     while chunk := await file.read(1024 * 1024):
@@ -77,11 +97,26 @@ async def read_upload(file: UploadFile) -> bytes:
     return b"".join(chunks)
 
 
-def output_name(source: str | None, suffix: str, extension: str) -> str:
+async def read_upload(file: UploadFile) -> bytes:
+    if file.content_type not in {PDF_TYPE, "application/octet-stream", "", None}:
+        raise PdfToolError(f"{file.filename or 'Dosya'} bir PDF gibi görünmüyor.")
+    return await _read_limited(file)
+
+
+async def read_image_upload(file: UploadFile) -> bytes:
+    content_type = file.content_type or ""
+    if not (content_type.startswith("image/") or content_type in {"application/octet-stream", ""}):
+        raise PdfToolError(f"{file.filename or 'Dosya'} bir görsel gibi görünmüyor.")
+    return await _read_limited(file)
+
+
+def output_name(source: str | None, tag: str, extension: str, language_code: str = "tr") -> str:
     """Build a friendly output filename such as ``rapor-birlestirilmis.pdf``."""
-    stem = Path(source or "").stem.strip() or "belge"
-    stem = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", stem)[:80].strip(" .-") or "belge"
-    return f"{stem}{'-' + suffix if suffix else ''}.{extension}"
+    fallback = "document" if language_code == "en" else "belge"
+    stem = Path(source or "").stem.strip() or fallback
+    stem = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", stem)[:80].strip(" .-") or fallback
+    tag = suffix(tag, language_code) if tag else ""
+    return f"{stem}{'-' + tag if tag else ''}.{extension}"
 
 
 def _ascii_fallback(filename: str) -> str:
@@ -110,6 +145,8 @@ def download(
     return Response(content=data, media_type=media_type, headers=headers)
 
 
+# ───────────── App & housekeeping ─────────────
+
 @app.get("/", include_in_schema=False)
 async def home() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
@@ -118,6 +155,18 @@ async def home() -> FileResponse:
 @app.get("/api/health")
 async def health() -> dict[str, object]:
     return {"status": "ok", "version": __version__, "desktop": bool(app.state.desktop)}
+
+
+@app.get("/api/update-check")
+async def update_check(force: bool = False) -> dict[str, object]:
+    return await run_in_threadpool(check_for_update, force)
+
+
+@app.get("/api/ocr/status")
+async def get_ocr_status(refresh: bool = False) -> dict[str, object]:
+    if refresh:  # the user may have installed Tesseract while the app was open
+        find_tesseract.cache_clear()
+    return await run_in_threadpool(ocr_status)
 
 
 @app.get("/api/startup-files")
@@ -129,10 +178,10 @@ async def startup_files() -> list[dict[str, object]]:
 
 
 @app.get("/api/startup-files/{index}")
-async def startup_file(index: int) -> Response:
+async def startup_file(request: Request, index: int) -> Response:
     files = app.state.startup_files
     if index < 0 or index >= len(files):
-        return JSONResponse(status_code=404, content={"detail": "Dosya bulunamadı."})
+        return not_found(request, "Dosya bulunamadı.")
     path = files[index]
     try:
         if path.stat().st_size > MAX_FILE_SIZE:
@@ -143,6 +192,8 @@ async def startup_file(index: int) -> Response:
     return Response(content=data, media_type=PDF_TYPE, headers={"Cache-Control": "no-store"})
 
 
+# ───────────── Documents & previews ─────────────
+
 @app.post("/api/page-count")
 async def count_pages(file: UploadFile = File(...)) -> dict[str, int]:
     data = await read_upload(file)
@@ -151,15 +202,22 @@ async def count_pages(file: UploadFile = File(...)) -> dict[str, int]:
 
 @app.post("/api/documents")
 async def register_document(file: UploadFile = File(...)) -> dict[str, object]:
-    """Keep a PDF in memory for page previews and return its page count."""
+    """Keep a PDF in memory for previews; return page count and metadata."""
     data = await read_upload(file)
-    pages = await run_in_threadpool(page_count, data)
-    key = documents.put(data, file.filename or "belge.pdf", pages=pages)
-    return {"id": key, "pages": pages, "name": file.filename, "size": len(data)}
+    metadata = await run_in_threadpool(read_metadata, data)
+    key = documents.put(data, file.filename or "belge.pdf", pages=metadata["pages"])
+    return {
+        "id": key,
+        "pages": metadata["pages"],
+        "name": file.filename,
+        "size": len(data),
+        "metadata": metadata,
+    }
 
 
 @app.get("/api/documents/{document_id}/pages/{page_number}/thumbnail")
 async def page_thumbnail(
+    request: Request,
     document_id: str,
     page_number: int,
     width: int = Query(180, ge=48, le=640),
@@ -171,7 +229,7 @@ async def page_thumbnail(
     if cached is None:
         document = documents.get(document_id)
         if document is None:
-            return JSONResponse(status_code=404, content={"detail": "Belge önizlemesi bulunamadı."})
+            return not_found(request, "Belge önizlemesi bulunamadı.")
         image = await run_in_threadpool(render_thumbnail, document.data, page_number, width)
         _thumbnail_keys[cache_key] = thumbnails.put(image, "thumb.jpg")
     else:
@@ -191,31 +249,138 @@ async def forget_document(document_id: str) -> Response:
     return Response(status_code=204)
 
 
+# ───────────── Edit tools ─────────────
+
 @app.post("/api/merge")
-async def merge(files: list[UploadFile] = File(...)) -> Response:
+async def merge(request: Request, files: list[UploadFile] = File(...)) -> Response:
     if len(files) > 30:
         raise PdfToolError("Tek seferde en fazla 30 PDF birleştirilebilir.")
     data = [await read_upload(file) for file in files]
     result = await run_in_threadpool(merge_pdfs, data)
-    return download(result, PDF_TYPE, output_name(files[0].filename, "birlestirilmis", "pdf"))
+    name = output_name(files[0].filename, "birlestirilmis", "pdf", lang(request))
+    return download(result, PDF_TYPE, name)
 
 
 @app.post("/api/organize")
-async def organize(files: list[UploadFile] = File(...), pages: str = Form(...)) -> Response:
+async def organize(
+    request: Request, files: list[UploadFile] = File(...), pages: str = Form(...)
+) -> Response:
     if len(files) > 10:
         raise PdfToolError("Sayfa düzenleyicide en fazla 10 PDF kullanılabilir.")
     data = [await read_upload(file) for file in files]
     result = await run_in_threadpool(compose_pdfs, data, pages)
-    return download(result, PDF_TYPE, output_name(files[0].filename, "duzenlenmis", "pdf"))
+    name = output_name(files[0].filename, "duzenlenmis", "pdf", lang(request))
+    return download(result, PDF_TYPE, name)
 
 
 @app.post("/api/split")
-async def split(file: UploadFile = File(...), groups: str = Form(...)) -> Response:
+async def split(
+    request: Request, file: UploadFile = File(...), groups: str = Form(...)
+) -> Response:
     data = await read_upload(file)
-    stem = Path(output_name(file.filename, "", "pdf")).stem
+    stem = Path(output_name(file.filename, "", "pdf", lang(request))).stem
     result = await run_in_threadpool(split_pdf, data, groups, stem)
-    return download(result, ZIP_TYPE, output_name(file.filename, "bolumler", "zip"))
+    return download(result, ZIP_TYPE, output_name(file.filename, "bolumler", "zip", lang(request)))
 
+
+@app.post("/api/compress")
+async def compress(
+    request: Request, file: UploadFile = File(...), level: str = Form("balanced")
+) -> Response:
+    document = await read_upload(file)
+    result = await run_in_threadpool(compress_pdf, document, level)
+    saved_percent = max(0, round((1 - len(result) / len(document)) * 100)) if document else 0
+    return download(
+        result,
+        PDF_TYPE,
+        output_name(file.filename, "sikistirilmis", "pdf", lang(request)),
+        {
+            "X-Original-Size": str(len(document)),
+            "X-Output-Size": str(len(result)),
+            "X-Saved-Percent": str(saved_percent),
+        },
+    )
+
+
+@app.post("/api/stamp")
+async def stamp(
+    request: Request,
+    file: UploadFile = File(...),
+    page_numbers: bool = Form(False),
+    position: str = Form("bottom-center"),
+    number_format: str = Form("n"),
+    start_number: int = Form(1),
+    font_size: float = Form(11),
+    skip_first: bool = Form(False),
+    watermark: str = Form(""),
+    watermark_opacity: float = Form(0.15),
+    watermark_size: float = Form(56),
+    watermark_angle: float = Form(45),
+    watermark_color: str = Form("#d93a28"),
+    pages: str = Form("all"),
+) -> Response:
+    data = await read_upload(file)
+    options = StampOptions(
+        page_numbers=page_numbers,
+        position=position,
+        number_format=number_format,
+        start_number=max(0, min(start_number, 99999)),
+        font_size=font_size,
+        skip_first=skip_first,
+        watermark=watermark,
+        watermark_opacity=watermark_opacity,
+        watermark_size=watermark_size,
+        watermark_angle=max(-90, min(watermark_angle, 90)),
+        watermark_color=watermark_color,
+        pages=pages,
+        page_word="Page" if lang(request) == "en" else "Sayfa",
+    )
+    result = await run_in_threadpool(stamp_pdf, data, options)
+    return download(result, PDF_TYPE, output_name(file.filename, "numarali", "pdf", lang(request)))
+
+
+@app.post("/api/metadata")
+async def update_metadata(
+    request: Request,
+    file: UploadFile = File(...),
+    title: str = Form(""),
+    author: str = Form(""),
+    subject: str = Form(""),
+    keywords: str = Form(""),
+    creator: str = Form(""),
+) -> Response:
+    data = await read_upload(file)
+    values = {
+        "title": title, "author": author, "subject": subject,
+        "keywords": keywords, "creator": creator,
+    }
+    result = await run_in_threadpool(write_metadata, data, values)
+    return download(result, PDF_TYPE, output_name(file.filename, "", "pdf", lang(request)))
+
+
+@app.post("/api/ocr")
+async def ocr(
+    request: Request,
+    file: UploadFile = File(...),
+    languages: str = Form("tur+eng"),
+    mode: str = Form("skip-text"),
+) -> Response:
+    data = await read_upload(file)
+    codes = [
+        code for code in re.split(r"[+,\s]+", languages) if re.fullmatch(r"[a-z_]{3,10}", code)
+    ]
+    result, recognised, skipped = await run_in_threadpool(
+        ocr_pdf, data, codes, mode != "all"
+    )
+    return download(
+        result,
+        PDF_TYPE,
+        output_name(file.filename, "ocr", "pdf", lang(request)),
+        {"X-Pages-Recognised": str(recognised), "X-Pages-Skipped": str(skipped)},
+    )
+
+
+# ───────────── Conversions ─────────────
 
 def _locked_docx(data: bytes, mode: str) -> bytes:
     with PDFIUM_LOCK:
@@ -223,31 +388,48 @@ def _locked_docx(data: bytes, mode: str) -> bytes:
 
 
 @app.post("/api/convert/word")
-async def convert_word(file: UploadFile = File(...), mode: str = Form("editable")) -> Response:
+async def convert_word(
+    request: Request, file: UploadFile = File(...), mode: str = Form("editable")
+) -> Response:
     data = await read_upload(file)
     result = await run_in_threadpool(_locked_docx, data, mode)
-    return download(result, DOCX_TYPE, output_name(file.filename, "", "docx"))
+    return download(result, DOCX_TYPE, output_name(file.filename, "", "docx", lang(request)))
 
 
 @app.post("/api/convert/excel")
-async def convert_excel(file: UploadFile = File(...)) -> Response:
+async def convert_excel(request: Request, file: UploadFile = File(...)) -> Response:
     data = await read_upload(file)
     result = await run_in_threadpool(pdf_to_xlsx, data)
-    return download(result, XLSX_TYPE, output_name(file.filename, "", "xlsx"))
+    return download(result, XLSX_TYPE, output_name(file.filename, "", "xlsx", lang(request)))
 
 
-@app.post("/api/compress")
-async def compress(file: UploadFile = File(...), level: str = Form("balanced")) -> Response:
-    document = await read_upload(file)
-    result = await run_in_threadpool(compress_pdf, document, level)
-    saved_percent = max(0, round((1 - len(result) / len(document)) * 100)) if document else 0
+@app.post("/api/convert/images")
+async def convert_images(
+    request: Request,
+    file: UploadFile = File(...),
+    format: str = Form("png"),  # noqa: A002 - form field name
+    dpi: int = Form(150),
+    pages: str = Form("all"),
+) -> Response:
+    data = await read_upload(file)
+    result, extension = await run_in_threadpool(pdf_to_images, data, format, dpi, pages)
+    tag = "gorseller" if extension == "zip" else "gorsel"
     return download(
-        result,
-        PDF_TYPE,
-        output_name(file.filename, "sikistirilmis", "pdf"),
-        {
-            "X-Original-Size": str(len(document)),
-            "X-Output-Size": str(len(result)),
-            "X-Saved-Percent": str(saved_percent),
-        },
+        result, IMAGE_TYPES[extension], output_name(file.filename, tag, extension, lang(request))
     )
+
+
+@app.post("/api/images-to-pdf")
+async def convert_images_to_pdf(
+    request: Request,
+    files: list[UploadFile] = File(...),
+    page_size: str = Form("fit"),
+    orientation: str = Form("auto"),
+    margin: str = Form("small"),
+) -> Response:
+    if len(files) > MAX_IMAGES:
+        raise PdfToolError(f"Tek seferde en fazla {MAX_IMAGES} görsel kullanılabilir.")
+    images = [(file.filename or "görsel", await read_image_upload(file)) for file in files]
+    result = await run_in_threadpool(images_to_pdf, images, page_size, orientation, margin)
+    name = output_name(files[0].filename, "gorsellerden", "pdf", lang(request))
+    return download(result, PDF_TYPE, name)

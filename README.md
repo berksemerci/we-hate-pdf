@@ -26,10 +26,15 @@
 |---|---|
 | **Birleştir** | Birden fazla PDF'i sürükle-bırak ile sıralayıp tek belgede toplar (en fazla 30 dosya). |
 | **Böl** | Her sayfayı ayırır, her N sayfada böler, seçilen sayfalardan sonra keser veya özel gruplar oluşturur. Sonuç ZIP olarak kaydedilir. |
-| **Sayfaları düzenle** | Sayfa küçük resimleriyle görsel düzenleyici: sil, çoğalt, yeniden sırala, başka sayfayla değiştir, farklı PDF'lerden araya sayfa ekle (en fazla 10 kaynak). |
+| **Sayfaları düzenle** | Sayfa küçük resimleriyle görsel düzenleyici: sil, **döndür**, çoğalt, yeniden sırala, başka sayfayla değiştir, farklı PDF'lerden araya sayfa ekle (en fazla 10 kaynak). |
 | **Sıkıştır** | Hafif / dengeli / güçlü seviyelerde görselleri yeniden örnekler; metin ve yapı korunur, boyut asla büyümez. |
 | **PDF → Word** | *Görünümü koru* (birebir sayfa görüntüsü) veya *Düzenlenebilir* (metin, tablo, görsel) DOCX üretir. |
+| **Numara & filigran** | Konum, biçim (`1`, `1 / 10`, `Sayfa 1`…), başlangıç numarası seçilebilen sayfa numaraları; renk, saydamlık, boyut ve açısı ayarlanabilen metin filigranı. Türkçe karakter desteği. |
+| **Belge bilgileri** | Başlık, yazar, konu, anahtar kelime ve oluşturan uygulama bilgisini düzenler. |
 | **PDF → Excel** | Algılanan tabloları ayrı, biçimlendirilmiş çalışma sayfalarına aktarır. |
+| **PDF → Görsel** | Sayfaları 72/150/300 DPI PNG veya JPG olarak dışa aktarır; çok sayfa ZIP olarak kaydedilir. |
+| **Görsel → PDF** | JPG, PNG, WebP, TIFF… görselleri sıralayıp tek PDF yapar; görsele uygun, A4 veya Letter sayfa, yön ve kenar boşluğu seçimi. JPEG'ler yeniden sıkıştırılmadan gömülür. |
+| **Metin tanıma (OCR)** | Taranmış PDF'lere görünmez bir metin katmanı ekler; belge aranabilir ve metni kopyalanabilir olur, görünüm değişmez. Tesseract OCR kullanır (Türkçe, İngilizce ve yüklü diğer diller). |
 
 **Masaüstü deneyimi**
 
@@ -38,6 +43,8 @@
 - Sayfa küçük resimleri, açık / koyu / sistem teması, pencerenin herhangi bir yerine dosya bırakma
 - Akıllı çıktı adları: `Rapor.pdf` → `Rapor-birlestirilmis.pdf`, `Rapor.docx` …
 - "Birlikte aç" desteği: `we-hate-pdf dosya.pdf` komutu veya Linux masaüstü kısayolu dosyaları doğrudan yükler
+- **Türkçe ve İngilizce arayüz** (kenar çubuğundan TR/EN); hata mesajları ve çıktı dosya adları da seçili dile uyar
+- **Güncelleme bildirimi:** yeni sürüm yayımlandığında kenar çubuğunda indirme bağlantısı görünür
 
 **Klavye kısayolları**
 
@@ -45,7 +52,7 @@
 |---|---|
 | `Ctrl/⌘ + O` | PDF seç |
 | `Ctrl/⌘ + Enter` | Seçili işlemi çalıştır |
-| `Ctrl/⌘ + 1…6` | Araçlar arasında geçiş |
+| `Ctrl/⌘ + 1…9` | Araçlar arasında geçiş |
 | `Esc` | Sayfa değiştirme modundan çık |
 
 **Gizlilik ve güvenlik**
@@ -55,6 +62,9 @@
 - Belgeler yalnızca bellekte tutulur, diske yazılmaz ve uygulama kapanınca silinir
 - Excel çıktısında formül enjeksiyonuna karşı güvenli hücreler
 - Harici font, CDN, analiz servisi veya telemetri yok
+- Tek ağ isteği isteğe bağlı güncelleme denetimidir: GitHub'dan yalnızca son sürüm numarası
+  okunur, hiçbir belge veya kişisel bilgi gönderilmez. Kenar çubuğundaki *Güncellemeleri denetle*
+  kutusuyla kapatılabilir.
 
 ## 📦 İndirme ve kurulum
 
@@ -65,7 +75,8 @@ Hedef bilgisayarda Python gerekmez.
 |---|---|---|
 | 🪟 Windows 10/11 (x64) | `WeHatePDF-<sürüm>-windows-x64-setup.exe` | Kurulum sihirbazı; yönetici izni gerekmez |
 | 🪟 Windows (taşınabilir) | `WeHatePDF-<sürüm>-windows-x64-portable.zip` | Kurulum gerektirmez |
-| 🍎 macOS 11+ Apple Silicon | `WeHatePDF-<sürüm>-macos-arm64.dmg` | M1–M4; Intel Mac için kaynak koddan çalıştırın |
+| 🍎 macOS 11+ Apple Silicon | `WeHatePDF-<sürüm>-macos-arm64.dmg` | M1–M4 |
+| 🍎 macOS 11+ Intel | `WeHatePDF-<sürüm>-macos-x86_64.dmg` | Intel işlemcili Mac'ler |
 | 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.AppImage` | Çoğu dağıtımda doğrudan çalışır |
 | 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.tar.gz` | Arşivden çalıştırma |
 
@@ -76,6 +87,20 @@ Her sürümle birlikte `SHA256SUMS.txt` yayımlanır.
 Kurulum dosyasını çalıştırın. Paket imzalı değilse SmartScreen *"Windows bilgisayarınızı korudu"*
 uyarısı gösterebilir: **Ek bilgi → Yine de çalıştır**. Uygulama, Windows 10/11'de hazır gelen
 Microsoft Edge WebView2 bileşenini kullanır; eksikse kurulum sihirbazı indirme sayfasını önerir.
+Windows paketi Tesseract OCR motorunu (Türkçe + İngilizce) içinde taşır; ek kurulum gerekmez.
+
+### Metin tanıma (OCR) için Tesseract
+
+Windows paketinde hazır gelir. macOS ve Linux'ta ücretsiz Tesseract'ı bir kez kurun; uygulama
+otomatik bulur (OCR ekranındaki *Yeniden denetle* düğmesiyle uygulamayı kapatmadan da algılar):
+
+```bash
+brew install tesseract tesseract-lang                     # macOS
+sudo apt install tesseract-ocr tesseract-ocr-tur          # Ubuntu / Debian
+sudo dnf install tesseract tesseract-langpack-tur         # Fedora
+```
+
+Farklı bir konumdaki Tesseract için `WHP_TESSERACT=/yol/tesseract` ortam değişkeni kullanılabilir.
 
 ### macOS
 
@@ -146,20 +171,35 @@ uv run python scripts/build.py
 ## 🚀 Sürüm yayımlama
 
 `.github/workflows/build-executables.yml` her push ve PR'da üç işletim sisteminde testleri
-çalıştırır; ardından Windows x64, macOS Apple Silicon (`macos-latest`) ve Linux x86_64 paketlerini
+çalıştırır; ardından Windows x64, macOS Apple Silicon, macOS Intel ve Linux x86_64 paketlerini
 derleyip smoke testinden geçirir. `v*` etiketi gönderildiğinde tüm paketler ve
 `SHA256SUMS.txt` otomatik olarak GitHub Release'e eklenir:
 
 ```bash
 # src/we_hate_pdf/__init__.py içindeki __version__ değerini güncelleyin
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ### Kod imzalama (isteğe bağlı)
 
-İmzasız paketler çalışır ancak işletim sistemi uyarı gösterir. macOS imzalama ve notarizasyon
-için depo **Secrets** bölümüne şunları ekleyin; iş akışı bunları otomatik kullanır:
+İmzasız paketler çalışır ancak Windows SmartScreen ve macOS Gatekeeper ilk açılışta uyarı
+gösterir. İmzalama altyapısı hazırdır: sertifikaları depo **Settings → Secrets and variables →
+Actions** bölümüne eklediğiniz anda iş akışı paketleri otomatik imzalar. Secret yoksa macOS
+paketleri geçici (ad-hoc) imzayla, Windows paketleri imzasız üretilir.
+
+**Windows (Authenticode)** — bir kod imzalama sertifikası (OV/EV) gerekir:
+
+| Secret | İçerik |
+|---|---|
+| `WINDOWS_CERTIFICATE` | Base64 kodlu `.pfx` sertifikası (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`) |
+| `WINDOWS_CERTIFICATE_PASSWORD` | `.pfx` parolası |
+
+Uygulama `.exe`'si ve kurulum sihirbazı `signtool` ile SHA-256 olarak imzalanır ve zaman damgası
+eklenir. Yerelde aynı işlem için `WINDOWS_CERTIFICATE_PFX` (dosya yolu) ve
+`WINDOWS_CERTIFICATE_PASSWORD` ortam değişkenleriyle `scripts/build.py` çalıştırılabilir.
+
+**macOS (Developer ID + notarizasyon)** — Apple Developer Program üyeliği gerekir:
 
 | Secret | İçerik |
 |---|---|
@@ -168,8 +208,6 @@ için depo **Secrets** bölümüne şunları ekleyin; iş akışı bunları otom
 | `MACOS_CODESIGN_IDENTITY` | Örn. `Developer ID Application: Ad Soyad (TEAMID)` |
 | `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Notarizasyon için Apple hesabı ve uygulamaya özel parola |
 
-Windows için bir kod imzalama sertifikası (veya Azure Trusted Signing) ile `*-setup.exe`
-dosyası `signtool` kullanılarak imzalanabilir.
 
 ## 🔌 Yerel HTTP API
 
@@ -185,10 +223,17 @@ OpenAPI şeması `/openapi.json` adresindedir.
 | `POST` | `/api/page-count` | `file` | Sayfa sayısı |
 | `POST` | `/api/merge` | `files` | PDF'leri gönderim sırasıyla birleştirir |
 | `POST` | `/api/split` | `file`, `groups` | `1-3; 4,6; 5` gruplarını ZIP içinde döndürür |
-| `POST` | `/api/organize` | `files`, `pages` | `1:1-3; 2:tümü; 1:7,5,5` sözdizimiyle yeni PDF |
+| `POST` | `/api/organize` | `files`, `pages` | `1:1-3; 2:tümü; 1:7@90` sözdizimiyle yeni PDF (`@90/180/270` döndürür) |
 | `POST` | `/api/compress` | `file`, `level` | `light`, `balanced`, `strong` |
 | `POST` | `/api/convert/word` | `file`, `mode` | `fidelity` veya `editable` DOCX |
 | `POST` | `/api/convert/excel` | `file` | Tabloları XLSX'e aktarır |
+| `POST` | `/api/convert/images` | `file`, `format`, `dpi`, `pages` | Sayfaları PNG/JPG olarak (çok sayfada ZIP) döndürür |
+| `POST` | `/api/images-to-pdf` | `files`, `page_size`, `orientation`, `margin` | Görsellerden PDF |
+| `POST` | `/api/stamp` | `file`, `page_numbers`, `watermark`, … | Sayfa numarası ve filigran |
+| `POST` | `/api/metadata` | `file`, `title`, `author`, `subject`, `keywords`, `creator` | Belge bilgilerini yazar |
+| `POST` | `/api/ocr` | `file`, `languages`, `mode` | Aranabilir PDF (`tur+eng`, `skip-text`/`all`) |
+| `GET` | `/api/ocr/status` | — | Tesseract durumu ve yüklü diller |
+| `GET` | `/api/update-check` | — | GitHub'daki son sürümle karşılaştırma |
 
 ```bash
 we-hate-pdf --no-browser --port 8000 &
@@ -217,6 +262,10 @@ we-hate-pdf/
 │   ├── pdf_service.py                       # Birleştirme, bölme, düzenleme, sıkıştırma
 │   ├── conversion_service.py                # Word ve Excel dönüşümleri
 │   ├── preview.py                           # Sayfa küçük resimleri (PDFium)
+│   ├── tools_service.py                     # Numara, filigran, meta veri, görsel dönüşümleri
+│   ├── ocr.py                               # Tesseract ile aranabilir PDF
+│   ├── updates.py                           # GitHub sürüm denetimi
+│   ├── i18n.py                              # İngilizce hata mesajları
 │   ├── store.py                             # Bellek içi, boyut sınırlı geçici depo
 │   ├── ranges.py                            # Sayfa aralığı ayrıştırma
 │   └── errors.py                            # Kullanıcıya güvenli hata iletimi
@@ -241,6 +290,8 @@ uv run we-hate-pdf --browser       # arayüzü tarayıcı geliştirici araçlar�
 | Yerel API | FastAPI, Uvicorn |
 | PDF okuma/yazma | pypdf, pdfplumber |
 | Sayfa görüntüleme | pypdfium2, Pillow |
+| Numara, filigran, görselden PDF | ReportLab |
+| Metin tanıma | Tesseract OCR |
 | Word / Excel | python-docx, openpyxl |
 | Paketleme | PyInstaller, Inno Setup, hdiutil, appimagetool |
 
@@ -256,11 +307,13 @@ uv run we-hate-pdf --browser       # arayüzü tarayıcı geliştirici araçlar�
 - [x] Yerel masaüstü penceresi ve kurulum paketleri
 - [x] Sayfa küçük resimleri ve görsel sayfa düzenleyici
 - [x] Koyu tema
-- [ ] OCR ile taranmış belge desteği
-- [ ] Döndürme, filigran ve sayfa numarası araçları
+- [x] OCR ile taranmış belgeleri aranabilir yapma
+- [x] Sayfa döndürme, filigran ve sayfa numarası
+- [x] PDF ⇄ görsel dönüşümleri ve belge bilgisi düzenleme
+- [x] Güncelleme bildirimi
+- [x] İngilizce arayüz
 - [ ] Parola ekleme ve kaldırma
-- [ ] Otomatik güncelleme bildirimi
-- [ ] Çoklu dil desteği (İngilizce arayüz)
+- [ ] macOS ve Linux paketlerine gömülü OCR motoru
 
 ## 🤝 Katkıda bulunma
 

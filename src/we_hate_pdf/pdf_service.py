@@ -57,8 +57,25 @@ def organize_pdf(document: bytes, page_order: str) -> bytes:
     return _write(writer)
 
 
+def _split_rotation(expression: str) -> tuple[str, int]:
+    """Split ``"3-5@90"`` into the page expression and a clockwise rotation."""
+    if "@" not in expression:
+        return expression, 0
+    pages, angle_text = (value.strip() for value in expression.rsplit("@", 1))
+    try:
+        angle = int(angle_text) % 360
+    except ValueError as exc:
+        raise PdfToolError(f"Geçersiz döndürme açısı: {angle_text!r}") from exc
+    if angle % 90:
+        raise PdfToolError(f"Geçersiz döndürme açısı: {angle_text!r}")
+    return pages, angle
+
+
 def compose_pdfs(documents: list[bytes], composition: str) -> bytes:
-    """Compose pages from multiple PDFs using ``1:1-3; 2:all; 1:4`` syntax."""
+    """Compose pages from multiple PDFs using ``1:1-3; 2:all; 1:4@90`` syntax.
+
+    ``@90`` / ``@180`` / ``@270`` rotates the pages of that part clockwise.
+    """
     if not documents:
         raise PdfToolError("En az bir PDF seçin.")
     readers = [_reader(document) for document in documents]
@@ -82,8 +99,11 @@ def compose_pdfs(documents: list[bytes], composition: str) -> bytes:
                 f"{source_index + 1}. dosya seçili değil. Toplam {len(readers)} dosya var."
             )
         reader = readers[source_index]
+        page_expression, rotation = _split_rotation(page_expression)
         for page_index in parse_page_range(page_expression, len(reader.pages)):
-            writer.add_page(reader.pages[page_index])
+            added = writer.add_page(reader.pages[page_index])
+            if rotation:
+                added.rotate(rotation)
     if not writer.pages:
         raise PdfToolError("Çıktıda en az bir sayfa olmalı.")
     return _write(writer)

@@ -30,6 +30,9 @@ jobs:
         with:
           enable-cache: true
           python-version: "3.12"
+      - name: Install Tesseract OCR (enables the OCR tests)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-tur
       - name: Install
         run: uv sync --extra dev
       - name: Lint
@@ -38,7 +41,9 @@ jobs:
         run: uv run pytest
       - name: JavaScript syntax
         if: runner.os == 'Linux'
-        run: node --check src/we_hate_pdf/static/app.js
+        run: |
+          node --check src/we_hate_pdf/static/i18n.js
+          node --check src/we_hate_pdf/static/app.js
 
   build:
     name: Build ${{ matrix.label }}
@@ -51,11 +56,14 @@ jobs:
             label: Windows x64
           - os: macos-latest
             label: macOS Apple Silicon
+          - os: macos-15-intel
+            label: macOS Intel
           - os: ubuntu-22.04
             label: Linux x86_64
     runs-on: ${{ matrix.os }}
     env:
       HAS_MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE != '' }}
+      HAS_WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,13 +82,24 @@ jobs:
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libnss3 \
             libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2 xvfb
 
-      - name: Install Inno Setup
+      - name: Install Inno Setup and Tesseract OCR
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
             choco install innosetup --no-progress -y
           }
+          choco install tesseract --no-progress -y
+
+      - name: Prepare Windows signing certificate
+        if: runner.os == 'Windows' && env.HAS_WINDOWS_CERTIFICATE == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          "WINDOWS_CERTIFICATE_PFX=$path" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Install dependencies
         run: uv sync --extra build
@@ -105,6 +124,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
         run: uv run python scripts/build.py
 
       - name: Smoke test (Windows)
@@ -116,8 +136,11 @@ jobs:
           $s = Start-Process -FilePath "dist\We Hate PDF\We Hate PDF.exe" -ArgumentList "--no-browser","--port","8765" -PassThru
           Start-Sleep -Seconds 8
           $health = Invoke-RestMethod http://127.0.0.1:8765/api/health
+          $ocr = Invoke-RestMethod http://127.0.0.1:8765/api/ocr/status
           Stop-Process -Id $s.Id
           if ($health.status -ne "ok") { exit 1 }
+          if (-not $ocr.available) { Write-Error "Bundled Tesseract OCR is not available"; exit 1 }
+          Write-Host "OCR: $($ocr.version) / $($ocr.languages.code -join ', ')"
 
       - name: Smoke test (macOS)
         if: runner.os == 'macOS'

@@ -33,7 +33,9 @@ hiddenimports = collect_submodules("uvicorn") + collect_submodules(
     "webview.platforms", filter=lambda name: name.rsplit(".", 1)[-1] not in {"android", "cef"}
 )
 
-for package in ("pypdfium2", "pypdfium2_raw", "docx", "multipart", "python_multipart"):
+for package in (
+    "pypdfium2", "pypdfium2_raw", "docx", "multipart", "python_multipart", "reportlab"
+):
     try:
         package_datas, package_binaries, package_imports = collect_all(package)
     except Exception:  # package not installed on this platform/version
@@ -41,6 +43,14 @@ for package in ("pypdfium2", "pypdfium2_raw", "docx", "multipart", "python_multi
     datas += package_datas
     binaries += package_binaries
     hiddenimports += package_imports
+
+# Optional Tesseract OCR engine prepared by scripts/build.py (Windows builds).
+TESSERACT_BUNDLE = PROJECT_ROOT / "build" / "tesseract"
+if (TESSERACT_BUNDLE / "tessdata").is_dir():
+    for path in TESSERACT_BUNDLE.rglob("*"):
+        if path.is_file():
+            target = Path("tesseract") / path.relative_to(TESSERACT_BUNDLE).parent
+            datas.append((str(path), str(target)))
 
 # Only bundle the webview backend that the current platform actually uses.
 excludes = ["pytest", "ruff", "tkinter", "PyQt5", "PyQt6", "PySide2", "gi"]
