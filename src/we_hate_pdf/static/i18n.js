@@ -30,6 +30,8 @@ const MESSAGES = {
     "updates.toggle": "Güncellemeleri denetle",
     "updates.available": "Yeni sürüm: {version}",
     "updates.download": "İndir",
+    "donate.cta": "Bir kahve ısmarla",
+    "donate.hint": "Buy Me a Coffee sayfasını tarayıcıda açar",
 
     "merge.title": "PDF’leri birleştir",
     "merge.description": "Dosyaları istediğin sıraya getir; tek ve temiz bir PDF oluştur.",
@@ -301,6 +303,8 @@ const MESSAGES = {
     "updates.toggle": "Check for updates",
     "updates.available": "New version: {version}",
     "updates.download": "Download",
+    "donate.cta": "Buy me a coffee",
+    "donate.hint": "Opens the Buy Me a Coffee page in your browser",
 
     "merge.title": "Merge PDFs",
     "merge.description": "Put your files in order and combine them into one clean PDF.",

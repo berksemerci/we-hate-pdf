@@ -1168,6 +1168,16 @@ async function checkForUpdates() {
   banner.hidden = false;
 }
 
+/* ───────────── External links ───────────── */
+// In the desktop window, open web links (donations, releases) in the system browser.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.('a[target="_blank"]');
+  const desktop = desktopApi();
+  if (!link || !desktop?.open_external) return;
+  event.preventDefault();
+  desktop.open_external(link.href);
+});
+
 /* ───────────── Keyboard shortcuts ───────────── */
 document.querySelectorAll(".mod-key").forEach((node) => { node.textContent = isMac ? "⌘" : "Ctrl"; });
 

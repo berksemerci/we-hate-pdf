@@ -16,6 +16,10 @@ from .app import app, results
 from .paths import data_dir
 
 APP_NAME = "We Hate PDF"
+EXTERNAL_URL_PREFIXES = (
+    "https://buymeacoffee.com/berksemerci",
+    "https://github.com/berksemerci/we-hate-pdf",
+)
 
 _FILE_TYPES = {
     "pdf": "PDF belgesi (*.pdf)",
@@ -101,6 +105,14 @@ class DesktopApi:
         else:
             subprocess.Popen(["xdg-open", path])
         return True
+
+    def open_external(self, url: str) -> bool:
+        """Open one of the app's own web links (donations, releases) in the system browser."""
+        if not url.startswith(EXTERNAL_URL_PREFIXES):
+            return False
+        import webbrowser
+
+        return webbrowser.open(url)
 
 
 def start_server(host: str, port: int) -> uvicorn.Server:

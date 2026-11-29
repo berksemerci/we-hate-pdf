@@ -50,3 +50,19 @@ def test_unknown_result_reports_error():
     api = DesktopApi()
     api.bind(FakeWindow(None))
     assert api.save_result("missing")["saved"] is False
+
+
+def test_open_external_only_allows_project_links(monkeypatch):
+    import webbrowser
+
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", lambda url: opened.append(url) or True)
+    api = DesktopApi()
+    assert api.open_external("https://buymeacoffee.com/berksemerci") is True
+    assert api.open_external("https://github.com/berksemerci/we-hate-pdf/releases/latest") is True
+    assert api.open_external("https://evil.example/") is False
+    assert api.open_external("file:///etc/passwd") is False
+    assert opened == [
+        "https://buymeacoffee.com/berksemerci",
+        "https://github.com/berksemerci/we-hate-pdf/releases/latest",
+    ]

@@ -13,6 +13,7 @@
     <a href="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml"><img src="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml/badge.svg" alt="Build status" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-171714?style=flat-square" alt="Windows, macOS, Linux" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-171714?style=flat-square" alt="MIT License" /></a>
+    <a href="https://buymeacoffee.com/berksemerci"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?style=flat-square&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy me a coffee" /></a>
   </p>
 
   <p><strong>No sign-up · No cloud · No telemetry · Works fully offline</strong></p>
@@ -317,6 +318,15 @@ uv run we-hate-pdf --browser       # inspect the UI with browser dev tools
 - [x] Update notifications
 - [x] English interface
 - [ ] Add and remove passwords
+
+## ☕ Support the project
+
+We Hate PDF is free and will stay free, with no ads and no tracking. If it saves you time, you can
+support its development with a coffee:
+
+<a href="https://buymeacoffee.com/berksemerci"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-berksemerci-ffdd00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy me a coffee" /></a>
+
+The same link is in the app's sidebar under *Support the project*.
 
 ## 🤝 Contributing
 
