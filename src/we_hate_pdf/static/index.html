@@ -3,209 +3,232 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Dosyalarınızı cihazınızdan çıkarmadan PDF düzenleyin." />
-    <meta name="theme-color" content="#11120f" />
-    <title>We Hate PDF — PDF işi uzamasın</title>
+    <meta name="description" content="PDF dosyalarını cihazınızdan çıkarmadan birleştirin, bölün, düzenleyin ve dönüştürün." />
+    <meta name="color-scheme" content="light dark" />
+    <title>We Hate PDF</title>
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/theme.js"></script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="We Hate PDF ana sayfa">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-copy">WE HATE <strong>PDF</strong></span>
-      </a>
-      <div class="header-actions">
-        <div class="privacy-pill"><span></span> Dosyalar cihazında kalır</div>
-      </div>
-    </header>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-merge" viewBox="0 0 24 24"><path d="M8 4h8M8 20h8M12 4v4m0 8v4"/><rect x="4" y="8" width="16" height="8" rx="2"/></symbol>
+      <symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
+      <symbol id="i-organize" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+      <symbol id="i-compress" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+      <symbol id="i-word" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12.5l1.2 5 1.6-4 1.6 4 1.2-5"/></symbol>
+      <symbol id="i-excel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-auto" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.2v.3"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
+      <symbol id="i-reverse" viewBox="0 0 24 24"><path d="M7 20V4m0 0L3 8m4-4 4 4M17 4v16m0 0 4-4m-4 4-4-4"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/></symbol>
+    </svg>
 
-    <main>
-      <section class="hero">
-        <div class="hero-copy-wrap">
-          <p class="eyebrow"><span>●</span> ÜCRETSİZ · AÇIK KAYNAK · YEREL</p>
-          <h1>PDF işlerini<br /><em>akışına bırak.</em></h1>
-          <p class="hero-copy">
-            Belgelerini birleştir, akıllı kurallarla böl, sayfaları görsel bir akışta
-            yeniden düzenle. Hesap yok, yükleme yok, bekleme yok.
-          </p>
-          <a class="hero-cta" href="#workspace">Çalışmaya başla <span>↓</span></a>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="paper paper-back"><span>03</span></div>
-          <div class="paper paper-mid"><span>02</span></div>
-          <div class="paper paper-front">
-            <div class="paper-top"><span>PDF</span><b>01</b></div>
-            <div class="paper-lines"><i></i><i></i><i></i><i></i></div>
-            <div class="paper-stamp">YEREL</div>
-          </div>
-          <span class="orbit orbit-one">BİRLEŞTİR</span>
-          <span class="orbit orbit-two">DÜZENLE</span>
-        </div>
-      </section>
-
-      <section id="workspace" class="workspace" aria-labelledby="tools-title">
-        <div class="workspace-intro">
-          <div>
-            <p class="eyebrow">PDF ÇALIŞMA ALANI</p>
-            <h2 id="tools-title">Belgeniz için bir işlem seçin.</h2>
-            <p class="workspace-description">Tüm araçlar cihazınızda çalışır; dosyalarınız dışarı aktarılmaz.</p>
-          </div>
-          <div class="local-note">
-            <span class="local-icon">⌁</span>
-            <p><strong>Yerel ve gizli</strong><small>Dosyaların bu bilgisayardan ayrılmaz.</small></p>
-          </div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-logo" src="/static/favicon.svg" alt="" width="34" height="34" />
+          <div class="brand-text"><strong>We Hate <em>PDF</em></strong><small id="app-version">PDF işi uzamasın</small></div>
         </div>
 
-        <div class="app-shell">
-          <nav class="tools" role="tablist" aria-label="PDF araçları" aria-orientation="horizontal">
-            <p class="nav-label">ARAÇLAR</p>
-            <button id="tool-merge" class="tool active" role="tab" aria-selected="true" aria-controls="upload-form" tabindex="0" data-tool="merge">
-              <span class="tool-icon" aria-hidden="true">⌘</span>
-              <span class="tool-copy"><b>Birleştir</b><small>PDF’leri tek dosyada topla</small></span><span class="tool-index" aria-hidden="true">01</span>
-            </button>
-            <button id="tool-split" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="split">
-              <span class="tool-icon" aria-hidden="true">✂</span>
-              <span class="tool-copy"><b>Akıllı böl</b><small>Sayfaları kurallarla ayır</small></span><span class="tool-index" aria-hidden="true">02</span>
-            </button>
-            <button id="tool-organize" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="organize">
-              <span class="tool-icon" aria-hidden="true">▦</span>
-              <span class="tool-copy"><b>Sayfa düzenle</b><small>Sil, ekle ve yeniden sırala</small></span><span class="tool-index" aria-hidden="true">03</span>
-            </button>
-            <button id="tool-compress" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="compress">
-              <span class="tool-icon" aria-hidden="true">⇲</span>
-              <span class="tool-copy"><b>PDF sıkıştır</b><small>Dosya boyutunu küçült</small></span><span class="tool-index" aria-hidden="true">04</span>
-            </button>
-            <button id="tool-word" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="word">
-              <span class="tool-icon type-icon" aria-hidden="true">W</span>
-              <span class="tool-copy"><b>Word’e aktar</b><small>Düzenlenebilir DOCX oluştur</small></span><span class="tool-index" aria-hidden="true">05</span>
-            </button>
-            <button id="tool-excel" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="excel">
-              <span class="tool-icon type-icon" aria-hidden="true">X</span>
-              <span class="tool-copy"><b>Excel’e aktar</b><small>Tabloları XLSX’e dönüştür</small></span><span class="tool-index" aria-hidden="true">06</span>
-            </button>
-          </nav>
+        <nav class="tools" role="tablist" aria-label="PDF araçları" aria-orientation="vertical">
+          <p class="nav-group">Düzenle</p>
+          <button id="tool-merge" class="tool active" role="tab" aria-selected="true" aria-controls="upload-form" tabindex="0" data-tool="merge">
+            <svg class="i"><use href="#i-merge" /></svg><span>Birleştir</span><kbd>1</kbd>
+          </button>
+          <button id="tool-split" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="split">
+            <svg class="i"><use href="#i-split" /></svg><span>Böl</span><kbd>2</kbd>
+          </button>
+          <button id="tool-organize" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="organize">
+            <svg class="i"><use href="#i-organize" /></svg><span>Sayfaları düzenle</span><kbd>3</kbd>
+          </button>
+          <button id="tool-compress" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="compress">
+            <svg class="i"><use href="#i-compress" /></svg><span>Sıkıştır</span><kbd>4</kbd>
+          </button>
+          <p class="nav-group">Dönüştür</p>
+          <button id="tool-word" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="word">
+            <svg class="i"><use href="#i-word" /></svg><span>PDF → Word</span><kbd>5</kbd>
+          </button>
+          <button id="tool-excel" class="tool" role="tab" aria-selected="false" aria-controls="upload-form" tabindex="-1" data-tool="excel">
+            <svg class="i"><use href="#i-excel" /></svg><span>PDF → Excel</span><kbd>6</kbd>
+          </button>
+        </nav>
 
-          <form id="upload-form" class="panel" role="tabpanel" aria-labelledby="tool-merge">
-            <header class="panel-head">
-              <div>
-                <span id="step-label" class="step">01 / BİRLEŞTİR</span>
-                <h3 id="panel-title">PDF’lerini birleştir</h3>
-                <p id="panel-description">Dosyaları istediğin sıraya getir; tek ve temiz bir PDF oluştur.</p>
-              </div>
-              <span id="selection-summary" class="selection-summary">Henüz dosya yok</span>
-            </header>
+        <div class="sidebar-foot">
+          <div class="privacy">
+            <svg class="i"><use href="#i-shield" /></svg>
+            <p><strong>Tamamen çevrimdışı</strong><small>Dosyalar bu cihazdan hiç çıkmaz.</small></p>
+          </div>
+          <div class="theme-switch" role="radiogroup" aria-label="Tema">
+            <button type="button" data-theme-choice="system" role="radio" aria-checked="true" title="Sistem teması"><svg class="i"><use href="#i-auto" /></svg></button>
+            <button type="button" data-theme-choice="light" role="radio" aria-checked="false" title="Açık tema"><svg class="i"><use href="#i-sun" /></svg></button>
+            <button type="button" data-theme-choice="dark" role="radio" aria-checked="false" title="Koyu tema"><svg class="i"><use href="#i-moon" /></svg></button>
+          </div>
+        </div>
+      </aside>
 
+      <main class="main">
+        <form id="upload-form" class="workspace" role="tabpanel" aria-labelledby="tool-merge" novalidate>
+          <header class="topbar">
+            <div class="topbar-copy">
+              <p id="step-label" class="eyebrow">Düzenle</p>
+              <h1 id="panel-title">PDF’leri birleştir</h1>
+              <p id="panel-description">Dosyaları istediğin sıraya getir; tek ve temiz bir PDF oluştur.</p>
+            </div>
+            <div class="topbar-side">
+              <span id="selection-summary" class="summary-chip">Henüz dosya yok</span>
+            </div>
+          </header>
+
+          <div class="content" id="content">
             <label id="dropzone" class="dropzone">
               <input id="file-input" name="files" type="file" accept="application/pdf,.pdf" multiple />
-              <span class="upload-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+              <span class="drop-icon"><svg class="i"><use href="#i-upload" /></svg></span>
+              <span class="drop-copy">
+                <strong id="drop-title">PDF dosyalarını buraya bırak</strong>
+                <small>veya <u>bilgisayarından seç</u> · dosya başına en fazla 100 MB</small>
               </span>
-              <span class="drop-copy"><strong>PDF’leri buraya sürükle</strong><small>veya cihazından seçmek için tıkla</small></span>
-              <span class="browse-button">DOSYA SEÇ</span>
+              <span class="drop-shortcut"><kbd id="mod-key">Ctrl</kbd><kbd>O</kbd></span>
             </label>
 
-            <section id="queue-section" class="queue-section" hidden>
-              <div class="subhead">
-                <div><span class="subhead-index">01</span><div><h4 id="queue-title">Dosya sırası</h4><p id="queue-help">Sıralamak için kartları sürükleyebilirsin.</p></div></div>
-                <button id="clear-files" class="text-button danger" type="button">Tümünü temizle</button>
+            <section id="queue-section" class="section" hidden>
+              <div class="section-head">
+                <div><h2 id="queue-title">Dosya sırası</h2><p id="queue-help">Sıralamak için kartları sürükleyebilirsin.</p></div>
+                <div class="section-actions">
+                  <button id="add-more" class="ghost-button" type="button"><svg class="i"><use href="#i-plus" /></svg>Dosya ekle</button>
+                  <button id="clear-files" class="ghost-button danger" type="button"><svg class="i"><use href="#i-trash" /></svg>Temizle</button>
+                </div>
               </div>
               <div id="file-list" class="file-list" aria-live="polite"></div>
             </section>
 
-            <section id="split-options" class="feature-section" hidden>
-              <div class="subhead">
-                <div><span class="subhead-index">02</span><div><h4>Bölme kuralı</h4><p>Belgenin nasıl parçalara ayrılacağını seç.</p></div></div>
+            <section id="split-options" class="section" hidden>
+              <div class="section-head"><div><h2>Bölme kuralı</h2><p>Belgenin nasıl parçalara ayrılacağını seç.</p></div></div>
+              <div class="segmented" role="radiogroup" aria-label="Bölme yöntemi">
+                <button type="button" class="segment active" data-split-mode="every" aria-pressed="true"><b>Her sayfa</b><small>Her sayfa ayrı PDF</small></button>
+                <button type="button" class="segment" data-split-mode="chunk" aria-pressed="false"><b>Her N sayfa</b><small>Eşit parçalar</small></button>
+                <button type="button" class="segment" data-split-mode="after" aria-pressed="false"><b>Sayfadan sonra</b><small>Kesim noktaları</small></button>
+                <button type="button" class="segment" data-split-mode="custom" aria-pressed="false"><b>Özel gruplar</b><small>Tam kontrol</small></button>
               </div>
-              <div class="choice-grid" role="radiogroup" aria-label="Bölme yöntemi">
-                <button type="button" class="choice active" data-split-mode="every" aria-pressed="true"><span>1</span><b>Her sayfa</b><small>Her sayfa ayrı PDF</small></button>
-                <button type="button" class="choice" data-split-mode="chunk" aria-pressed="false"><span>N</span><b>Her N sayfa</b><small>Eşit aralıklarla böl</small></button>
-                <button type="button" class="choice" data-split-mode="after" aria-pressed="false"><span>↳</span><b>Sayfadan sonra</b><small>Kesim noktalarını seç</small></button>
-                <button type="button" class="choice" data-split-mode="custom" aria-pressed="false"><span>✦</span><b>Özel gruplar</b><small>Tam kontrol</small></button>
-              </div>
-              <div id="split-fields" class="split-fields">
-                <div class="field-row" data-mode-panel="every">
-                  <div class="field-note"><span>✓</span><p><b>Sayfalar tek tek dışa aktarılacak.</b><small>Sonuç dosyaları bir ZIP arşivinde sunulur.</small></p></div>
+              <div class="split-fields">
+                <div class="field" data-mode-panel="every">
+                  <p class="field-note"><svg class="i"><use href="#i-check" /></svg>Her sayfa ayrı bir PDF olur; sonuçlar tek ZIP arşivinde toplanır.</p>
                 </div>
-                <label class="field-row" data-mode-panel="chunk" hidden>
+                <label class="field" data-mode-panel="chunk" hidden>
                   <span>Her dosyada kaç sayfa olsun?</span>
-                  <div class="input-with-suffix"><input id="chunk-size" type="number" min="1" value="2" inputmode="numeric" /><i>sayfa</i></div>
+                  <span class="input-suffix"><input id="chunk-size" type="number" min="1" value="2" inputmode="numeric" /><i>sayfa</i></span>
                 </label>
-                <label class="field-row" data-mode-panel="after" hidden>
+                <label class="field" data-mode-panel="after" hidden>
                   <span>Hangi sayfalardan sonra bölünsün?</span>
                   <input id="split-after" type="text" inputmode="numeric" placeholder="Örn. 3, 7, 12" autocomplete="off" />
-                  <small>Virgülle ayır. Örn. 3 ve 7 → 1–3, 4–7, 8–son.</small>
+                  <small>Virgülle ayır. 3 ve 7 → 1–3, 4–7, 8–son.</small>
                 </label>
-                <label class="field-row" data-mode-panel="custom" hidden>
+                <label class="field" data-mode-panel="custom" hidden>
                   <span>Sayfa grupları</span>
                   <input id="custom-groups" type="text" placeholder="Örn. 1-3; 4,6; 5" autocomplete="off" />
                   <small>Grupları noktalı virgülle, sayfaları virgülle ayır.</small>
                 </label>
               </div>
-              <div class="split-preview"><span>ÇIKTI PLANI</span><p id="split-preview-text">Bir PDF seçtiğinde plan burada görünecek.</p></div>
+              <div class="plan">
+                <p class="plan-label">Çıktı planı</p>
+                <p id="split-preview-text" class="plan-text">Bir PDF seçtiğinde plan burada görünecek.</p>
+                <div id="split-chips" class="plan-chips"></div>
+              </div>
             </section>
 
-            <section id="organize-options" class="feature-section organize-section" hidden>
-              <div class="subhead">
-                <div><span class="subhead-index">02</span><div><h4>Kaynak sayfalar</h4><p>Eklemek için bir sayfaya dokun veya “Tümünü ekle”yi kullan.</p></div></div>
+            <section id="organize-options" class="section organize" hidden>
+              <div class="section-head">
+                <div><h2>Kaynak sayfalar</h2><p>Bir sayfaya tıklayarak yeni akışın sonuna ekle.</p></div>
               </div>
               <div id="source-library" class="source-library"></div>
 
-              <div class="subhead output-head">
-                <div><span class="subhead-index">03</span><div><h4>Yeni PDF akışı</h4><p>Kartları sürükle; sil, çoğalt veya başka bir sayfayla değiştir.</p></div></div>
-                <div class="sequence-actions">
-                  <button id="reverse-pages" class="text-button" type="button">Sırayı ters çevir</button>
-                  <button id="clear-pages" class="text-button danger" type="button">Akışı temizle</button>
+              <div class="section-head">
+                <div><h2>Yeni PDF <span id="sequence-count" class="count"></span></h2><p>Sürükleyerek sırala; çoğalt, değiştir veya çıkar.</p></div>
+                <div class="section-actions">
+                  <button id="reverse-pages" class="ghost-button" type="button"><svg class="i"><use href="#i-reverse" /></svg>Ters çevir</button>
+                  <button id="clear-pages" class="ghost-button danger" type="button"><svg class="i"><use href="#i-trash" /></svg>Akışı temizle</button>
                 </div>
               </div>
-              <div id="replace-notice" class="replace-notice" hidden><span></span><p><b>Değiştirilecek sayfa seçildi.</b> Yukarıdaki kaynaklardan yeni sayfayı seç.</p><button type="button" id="cancel-replace">İptal</button></div>
-              <div id="page-sequence" class="page-sequence" aria-live="polite"></div>
+              <div id="replace-notice" class="notice" hidden>
+                <svg class="i"><use href="#i-swap" /></svg>
+                <p><b>Değiştirme modu.</b> Yukarıdan yerine geçecek sayfayı seç.</p>
+                <button type="button" id="cancel-replace" class="ghost-button">Vazgeç</button>
+              </div>
+              <div id="page-sequence" class="page-grid sequence" aria-live="polite"></div>
             </section>
 
-            <section id="conversion-options" class="feature-section" hidden>
-              <div class="subhead">
-                <div><span class="subhead-index">02</span><div><h4>Dönüşüm yaklaşımı</h4><p>Belgenin kullanım amacına uygun çıktı türünü seç.</p></div></div>
-              </div>
-              <div class="mode-grid" role="radiogroup" aria-label="Dönüşüm yaklaşımı">
-                <button type="button" class="mode-card active" data-conversion-mode="fidelity" aria-pressed="true">
-                  <span class="mode-check">✓</span><b>Görünümü koru</b><small>Önerilen</small>
-                  <p>Karmaşık yerleşim, grafik, tablo ve görselleri sayfa görünümüyle korur.</p>
+            <section id="conversion-options" class="section" hidden>
+              <div class="section-head"><div><h2>Dönüşüm yaklaşımı</h2><p>Belgenin kullanım amacına uygun çıktıyı seç.</p></div></div>
+              <div class="option-cards" role="radiogroup" aria-label="Dönüşüm yaklaşımı">
+                <button type="button" class="option-card active" data-conversion-mode="fidelity" aria-pressed="true">
+                  <span class="option-top"><b>Görünümü koru</b><em>Önerilen</em></span>
+                  <small>Sayfalar birebir görünümüyle aktarılır. Tasarımı yoğun ve taranmış belgeler için ideal.</small>
                 </button>
-                <button type="button" class="mode-card" data-conversion-mode="editable" aria-pressed="false">
-                  <span class="mode-check">Aa</span><b>Düzenlenebilir içerik</b><small>Esnek</small>
-                  <p>Metin, tablo ve görselleri ayrı nesnelere dönüştürür; düzen biraz değişebilir.</p>
+                <button type="button" class="option-card" data-conversion-mode="editable" aria-pressed="false">
+                  <span class="option-top"><b>Düzenlenebilir içerik</b><em>Esnek</em></span>
+                  <small>Metin, tablo ve görseller ayrı nesnelere dönüşür; yerleşim biraz değişebilir.</small>
                 </button>
               </div>
-              <p class="mode-hint"><b>İpucu:</b> Taranmış veya tasarımı yoğun belgelerde “Görünümü koru”; metin üzerinde çalışacaksan “Düzenlenebilir içerik” seç.</p>
             </section>
 
-            <section id="compression-options" class="feature-section" hidden>
-              <div class="subhead">
-                <div><span class="subhead-index">02</span><div><h4>Sıkıştırma seviyesi</h4><p>Dosya boyutu ile görüntü kalitesi arasındaki dengeyi seç.</p></div></div>
+            <section id="compression-options" class="section" hidden>
+              <div class="section-head"><div><h2>Sıkıştırma seviyesi</h2><p>Dosya boyutu ile görüntü kalitesi arasındaki dengeyi seç.</p></div></div>
+              <div class="option-cards three" role="radiogroup" aria-label="Sıkıştırma seviyesi">
+                <button type="button" class="option-card" data-compression-level="light" aria-pressed="false">
+                  <span class="option-top"><b>Hafif</b><em>En iyi kalite</em></span><small>Baskı ve arşiv için.</small>
+                </button>
+                <button type="button" class="option-card active" data-compression-level="balanced" aria-pressed="true">
+                  <span class="option-top"><b>Dengeli</b><em>Önerilen</em></span><small>Günlük paylaşım için.</small>
+                </button>
+                <button type="button" class="option-card" data-compression-level="strong" aria-pressed="false">
+                  <span class="option-top"><b>Güçlü</b><em>En küçük</em></span><small>E-posta ve web için.</small>
+                </button>
               </div>
-              <div class="preset-grid" role="radiogroup" aria-label="Sıkıştırma seviyesi">
-                <button type="button" class="preset-card" data-compression-level="light" aria-pressed="false"><b>Hafif</b><span>En yüksek kalite</span><small>Baskı ve arşiv için</small></button>
-                <button type="button" class="preset-card active" data-compression-level="balanced" aria-pressed="true"><b>Dengeli</b><span>Önerilen</span><small>Günlük paylaşım için</small></button>
-                <button type="button" class="preset-card" data-compression-level="strong" aria-pressed="false"><b>Güçlü</b><span>En küçük dosya</span><small>E-posta ve web için</small></button>
-              </div>
-              <p class="mode-hint">Metin ve sayfa yapısı korunur. Görseller seçilen seviyeye göre yeniden örneklenir.</p>
             </section>
 
+            <section id="result" class="result" hidden aria-live="polite">
+              <span class="result-icon"><svg class="i"><use href="#i-check" /></svg></span>
+              <div class="result-copy"><strong id="result-title">Dosyan hazır</strong><small id="result-detail"></small></div>
+              <div class="result-actions">
+                <button id="result-save" class="ghost-button" type="button" hidden><svg class="i"><use href="#i-download" /></svg>Kaydet</button>
+                <button id="result-reveal" class="ghost-button" type="button" hidden><svg class="i"><use href="#i-folder" /></svg>Klasörde göster</button>
+                <button id="result-open" class="ghost-button" type="button" hidden><svg class="i"><use href="#i-open" /></svg>Aç</button>
+              </div>
+            </section>
+          </div>
+
+          <footer class="actionbar">
             <div id="message" class="message" role="status" aria-live="assertive" hidden></div>
+            <p id="action-hint" class="action-hint"><kbd id="mod-key-2">Ctrl</kbd><kbd>Enter</kbd> ile çalıştır</p>
+            <button id="submit-button" class="primary-button" type="submit" disabled>
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="button-label">PDF’leri birleştir</span>
+              <svg class="i"><use href="#i-arrow" /></svg>
+            </button>
+          </footer>
+        </form>
+      </main>
+    </div>
 
-            <footer class="panel-footer">
-              <p><span aria-hidden="true">⌁</span> İşlem bu cihazda, yerel sunucunda gerçekleşir.</p>
-              <button id="submit-button" class="primary-button" type="submit" disabled>
-                <span id="button-label">PDF’LERİ BİRLEŞTİR</span><span class="button-arrow" aria-hidden="true">→</span>
-              </button>
-            </footer>
-          </form>
-        </div>
-      </section>
-
-    </main>
-
-    <footer class="site-footer"><span>WE HATE <b>PDF</b></span><span>PDF işi uzamasın.</span><span>Yerel · Ücretsiz · Açık kaynak</span></footer>
+    <div id="drop-overlay" class="drop-overlay" hidden>
+      <div><svg class="i"><use href="#i-upload" /></svg><strong>Bırak, gerisini biz hallederiz</strong></div>
+    </div>
     <script src="/static/app.js" defer></script>
   </body>
 </html>

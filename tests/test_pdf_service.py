@@ -53,9 +53,9 @@ def test_compose_rejects_unknown_source():
 def test_split_returns_one_pdf_per_group():
     archive = split_pdf(make_pdf(4), "1-2;4")
     with ZipFile(BytesIO(archive)) as zip_file:
-        assert zip_file.namelist() == ["bolum-1.pdf", "bolum-2.pdf"]
-        assert len(PdfReader(BytesIO(zip_file.read("bolum-1.pdf"))).pages) == 2
-        assert len(PdfReader(BytesIO(zip_file.read("bolum-2.pdf"))).pages) == 1
+        assert zip_file.namelist() == ["bolum-01.pdf", "bolum-02.pdf"]
+        assert len(PdfReader(BytesIO(zip_file.read("bolum-01.pdf"))).pages) == 2
+        assert len(PdfReader(BytesIO(zip_file.read("bolum-02.pdf"))).pages) == 1
 
 
 def test_invalid_pdf_has_safe_error():

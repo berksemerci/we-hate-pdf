@@ -1,33 +1,54 @@
 # -*- mode: python ; coding: utf-8 -*-
+"""PyInstaller recipe for the We Hate PDF desktop app.
 
-from pathlib import Path
+Produces a windowed, one-folder build on every platform:
+  Windows  dist/We Hate PDF/We Hate PDF.exe   (packaged by Inno Setup)
+  macOS    dist/We Hate PDF.app               (packaged into a .dmg)
+  Linux    dist/we-hate-pdf/we-hate-pdf       (packaged into an AppImage)
+"""
+
+import re
 import sys
+from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all, collect_submodules
-
+from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
 PROJECT_ROOT = Path(SPECPATH)
-if sys.platform == "win32":
-    APP_ICON = PROJECT_ROOT / "assets" / "app-icon.ico"
-elif sys.platform == "darwin":
-    APP_ICON = PROJECT_ROOT / "assets" / "app-icon.icns"
-else:
-    APP_ICON = None
+SOURCE = PROJECT_ROOT / "src" / "we_hate_pdf"
+ASSETS = PROJECT_ROOT / "assets"
+VERSION = re.search(
+    r'__version__\s*=\s*"([^"]+)"', (SOURCE / "__init__.py").read_text(encoding="utf-8")
+).group(1)
 
-datas = [
-    (str(PROJECT_ROOT / "src" / "we_hate_pdf" / "static"), "we_hate_pdf/static"),
-]
+IS_WIN = sys.platform == "win32"
+IS_MAC = sys.platform == "darwin"
+APP_NAME = "We Hate PDF"
+EXE_NAME = APP_NAME if (IS_WIN or IS_MAC) else "we-hate-pdf"
+BUNDLE_ID = "io.github.berksemerci.wehatepdf"
+
+datas = [(str(SOURCE / "static"), "we_hate_pdf/static")]
+datas += collect_data_files("webview")
 binaries = []
-hiddenimports = collect_submodules("uvicorn")
+hiddenimports = collect_submodules("uvicorn") + collect_submodules(
+    "webview.platforms", filter=lambda name: name.rsplit(".", 1)[-1] not in {"android", "cef"}
+)
 
-for package in ("pypdfium2", "docx", "multipart", "python_multipart"):
-    package_datas, package_binaries, package_imports = collect_all(package)
+for package in ("pypdfium2", "pypdfium2_raw", "docx", "multipart", "python_multipart"):
+    try:
+        package_datas, package_binaries, package_imports = collect_all(package)
+    except Exception:  # package not installed on this platform/version
+        continue
     datas += package_datas
     binaries += package_binaries
     hiddenimports += package_imports
 
+# Only bundle the webview backend that the current platform actually uses.
+excludes = ["pytest", "ruff", "tkinter", "PyQt5", "PyQt6", "PySide2", "gi"]
+if not sys.platform.startswith("linux"):
+    excludes += ["PySide6", "qtpy"]
+
 a = Analysis(
-    [str(PROJECT_ROOT / "src" / "we_hate_pdf" / "__main__.py")],
+    [str(PROJECT_ROOT / "scripts" / "launcher.py")],
     pathex=[str(PROJECT_ROOT / "src")],
     binaries=binaries,
     datas=datas,
@@ -35,29 +56,90 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["pytest", "ruff"],
+    excludes=excludes,
     noarchive=False,
     optimize=1,
 )
 
 pyz = PYZ(a.pure)
 
+if IS_WIN:
+    icon = str(ASSETS / "app-icon.ico")
+elif IS_MAC:
+    icon = str(ASSETS / "app-icon.icns")
+else:
+    icon = None
+
+version_file = None
+if IS_WIN:
+    version_file = str(PROJECT_ROOT / "build" / "version_info.txt")
+    numbers = (VERSION.split("-")[0].split(".") + ["0", "0", "0"])[:4]
+    Path(version_file).parent.mkdir(parents=True, exist_ok=True)
+    Path(version_file).write_text(
+        f"""VSVersionInfo(
+  ffi=FixedFileInfo(filevers=({", ".join(numbers)}), prodvers=({", ".join(numbers)})),
+  kids=[
+    StringFileInfo([StringTable('041F04B0', [
+      StringStruct('CompanyName', 'We Hate PDF contributors'),
+      StringStruct('FileDescription', '{APP_NAME}'),
+      StringStruct('FileVersion', '{VERSION}'),
+      StringStruct('InternalName', 'we-hate-pdf'),
+      StringStruct('LegalCopyright', 'MIT License'),
+      StringStruct('OriginalFilename', '{EXE_NAME}.exe'),
+      StringStruct('ProductName', '{APP_NAME}'),
+      StringStruct('ProductVersion', '{VERSION}')])]),
+    VarFileInfo([VarStruct('Translation', [0x041F, 1200])])
+  ]
+)
+""",
+        encoding="utf-8",
+    )
+
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
-    name="we-hate-pdf",
+    exclude_binaries=True,
+    name=EXE_NAME,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
-    console=True,
+    upx=False,
+    console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=str(APP_ICON) if APP_ICON else None,
+    icon=icon,
+    version=version_file,
 )
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=False,
+    name=APP_NAME if (IS_WIN or IS_MAC) else "we-hate-pdf",
+)
+
+if IS_MAC:
+    app = BUNDLE(
+        coll,
+        name=f"{APP_NAME}.app",
+        icon=icon,
+        bundle_identifier=BUNDLE_ID,
+        version=VERSION,
+        info_plist={
+            "CFBundleName": APP_NAME,
+            "CFBundleDisplayName": APP_NAME,
+            "CFBundleShortVersionString": VERSION,
+            "CFBundleVersion": VERSION,
+            "LSApplicationCategoryType": "public.app-category.productivity",
+            "LSMinimumSystemVersion": "11.0",
+            "NSHighResolutionCapable": True,
+            "NSHumanReadableCopyright": "MIT License · We Hate PDF contributors",
+            "NSRequiresAquaSystemAppearance": False,
+        },
+    )

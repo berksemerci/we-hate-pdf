@@ -4,9 +4,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_DIR = ROOT / "assets"
+STATIC_DIR = ROOT / "src" / "we_hate_pdf" / "static"
 CANVAS_SIZE = 1024
 
 
@@ -69,6 +69,10 @@ def main() -> None:
         sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
     )
     image.save(OUTPUT_DIR / "app-icon.icns", format="ICNS")
+    small = image.resize((256, 256), Image.Resampling.LANCZOS)
+    small.save(OUTPUT_DIR / "app-icon-256.png", format="PNG", optimize=True)
+    # Window/taskbar icon used by the Linux (Qt/GTK) webview at runtime.
+    small.save(STATIC_DIR / "app-icon.png", format="PNG", optimize=True)
 
 
 if __name__ == "__main__":

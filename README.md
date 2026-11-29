@@ -1,126 +1,105 @@
 <div align="center">
   <img src="src/we_hate_pdf/static/favicon.svg" width="96" height="96" alt="We Hate PDF uygulama simgesi" />
 
-  <h1>WE HATE PDF</h1>
+  <h1>We Hate PDF</h1>
   <p><strong>PDF işi uzamasın.</strong></p>
   <p>
-    PDF dosyalarını cihazınızdan çıkarmadan birleştirin, bölün, düzenleyin,
-    sıkıştırın ve Word/Excel biçimine dönüştürün.
+    PDF dosyalarını cihazınızdan çıkarmadan birleştirin, bölün, sayfalarını düzenleyin,
+    sıkıştırın ve Word/Excel'e dönüştürün. Windows, macOS ve Linux için yerel masaüstü uygulaması.
   </p>
 
   <p>
-    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-171714?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.11+" /></a>
-    <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-local--first-171714?style=flat-square&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI local-first" /></a>
-    <a href="https://pyinstaller.org/"><img src="https://img.shields.io/badge/PyInstaller-single--file-171714?style=flat-square" alt="PyInstaller single-file" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-ff513e?style=flat-square" alt="MIT License" /></a>
-    <a href="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml"><img src="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml/badge.svg" alt="Desktop builds" /></a>
+    <a href="https://github.com/berksemerci/we-hate-pdf/releases/latest"><img src="https://img.shields.io/github/v/release/berksemerci/we-hate-pdf?style=flat-square&amp;color=ff513e" alt="Son sürüm" /></a>
+    <a href="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml"><img src="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml/badge.svg" alt="Derleme durumu" /></a>
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-171714?style=flat-square" alt="Windows, macOS, Linux" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-171714?style=flat-square" alt="MIT Lisansı" /></a>
   </p>
 
-  <p><strong>Üyelik yok · Bulut yok · Telemetri yok · Uzak sunucuya yükleme yok</strong></p>
+  <p><strong>Üyelik yok · Bulut yok · Telemetri yok · Tamamen çevrimdışı</strong></p>
 </div>
 
 ---
 
-## 📌 İçindekiler
-
-- [Genel bakış](#-genel-bakış)
-- [Özellikler](#-özellikler)
-- [Hazır sürümü indirme](#-hazır-sürümü-indirme)
-- [Kaynak koddan kurulum](#-kaynak-koddan-kurulum)
-- [Kullanım](#-kullanım)
-- [Tek dosyalık uygulama derleme](#-tek-dosyalık-uygulama-derleme)
-- [Uygulama simgeleri](#-uygulama-simgeleri)
-- [Otomatik platform derlemeleri](#-otomatik-platform-derlemeleri)
-- [Yerel HTTP API](#-yerel-http-api)
-- [Proje yapısı](#-proje-yapısı)
-- [Test ve geliştirme](#-test-ve-geliştirme)
-- [Bilinen sınırlar](#-bilinen-sınırlar)
-- [Sorun giderme](#-sorun-giderme)
-
-## 🔒 Genel bakış
-
-We Hate PDF, tarayıcı tabanlı modern bir arayüzü yerel Python servisiyle birleştiren
-açık kaynaklı bir PDF araç kutusudur. Uygulama yalnızca `127.0.0.1` geri döngü
-adresini dinler. Aynı ağdaki başka cihazlar uygulamaya erişemez ve belgeler uzak bir
-sunucuya gönderilmez.
-
-> [!IMPORTANT]
-> Kaynak koddan ilk kurulum sırasında Python paketlerini indirmek için internet
-> gerekir. Hazır çalıştırılabilir dosya kurulduktan sonra uygulama ve bütün PDF
-> işlemleri çevrimdışı çalışır.
-
-Uygulama başladığında uygun bir yerel port seçilir ve varsayılan tarayıcı otomatik
-olarak açılır. `8000` numaralı port doluysa sıradaki uygun port denenir.
-
 ## ✨ Özellikler
 
-| Araç | İşlev | Seçenekler | Çıktı |
-|---|---|---|---|
-| 🔗 **PDF birleştir** | Birden fazla PDF'i tek belgede toplar | Sürükle-bırak sıralama, yukarı/aşağı taşıma | `.pdf` |
-| ✂️ **Akıllı böl** | PDF'i ayrı belgelere böler | Her sayfa, her N sayfa, belirli sayfalardan sonra, özel gruplar | `.zip` |
-| 🗂️ **Sayfa düzenle** | Yeni bir sayfa akışı oluşturur | Silme, ekleme, sıralama, değiştirme, çoğaltma, farklı PDF'den sayfa alma | `.pdf` |
-| 🗜️ **PDF sıkıştır** | Dosya boyutunu düşürür | Hafif, dengeli ve güçlü sıkıştırma | `.pdf` |
-| 📝 **Word'e aktar** | PDF içeriğini DOCX'e dönüştürür | Görünümü koru veya düzenlenebilir içerik | `.docx` |
-| 📊 **Excel'e aktar** | Tabloları çalışma sayfalarına çıkarır | Sayfa ve tablo bazlı XLSX üretimi | `.xlsx` |
+| Araç | Ne yapar |
+|---|---|
+| **Birleştir** | Birden fazla PDF'i sürükle-bırak ile sıralayıp tek belgede toplar (en fazla 30 dosya). |
+| **Böl** | Her sayfayı ayırır, her N sayfada böler, seçilen sayfalardan sonra keser veya özel gruplar oluşturur. Sonuç ZIP olarak kaydedilir. |
+| **Sayfaları düzenle** | Sayfa küçük resimleriyle görsel düzenleyici: sil, çoğalt, yeniden sırala, başka sayfayla değiştir, farklı PDF'lerden araya sayfa ekle (en fazla 10 kaynak). |
+| **Sıkıştır** | Hafif / dengeli / güçlü seviyelerde görselleri yeniden örnekler; metin ve yapı korunur, boyut asla büyümez. |
+| **PDF → Word** | *Görünümü koru* (birebir sayfa görüntüsü) veya *Düzenlenebilir* (metin, tablo, görsel) DOCX üretir. |
+| **PDF → Excel** | Algılanan tabloları ayrı, biçimlendirilmiş çalışma sayfalarına aktarır. |
 
-### Arayüz ve güvenlik
+**Masaüstü deneyimi**
 
-- Masaüstü, tablet ve mobil ekranlara uyumlu modern çalışma alanı
-- Fare ve dokunmatik ekran için sürükle-bırak desteği
-- Klavye ile erişilebilir araç sekmeleri ve görünür odak durumları
-- Dosya başına **100 MB** sınırı
-- Birleştirmede en fazla **30**, sayfa düzenlemede en fazla **10** kaynak PDF
-- Excel formül enjeksiyonuna karşı güvenli hücre çıktısı
-- Harici font, CDN, analiz servisi veya telemetri bağımlılığı yok
-- Belgeler için kalıcı sunucu depolaması yok
+- İşletim sisteminin kendi web motoruyla çalışan yerel pencere (Windows: WebView2, macOS: WebKit, Linux: Qt WebEngine)
+- Sonuçlar yerel **Farklı Kaydet** penceresiyle kaydedilir; ardından *Klasörde göster* / *Aç*
+- Sayfa küçük resimleri, açık / koyu / sistem teması, pencerenin herhangi bir yerine dosya bırakma
+- Akıllı çıktı adları: `Rapor.pdf` → `Rapor-birlestirilmis.pdf`, `Rapor.docx` …
+- "Birlikte aç" desteği: `we-hate-pdf dosya.pdf` komutu veya Linux masaüstü kısayolu dosyaları doğrudan yükler
 
-## 📦 Hazır sürümü indirme
+**Klavye kısayolları**
 
-Python veya terminal kullanmak istemeyenler işletim sistemine uygun paketi
-[GitHub Releases](https://github.com/berksemerci/we-hate-pdf/releases) sayfasından
-indirebilir.
+| Kısayol | İşlev |
+|---|---|
+| `Ctrl/⌘ + O` | PDF seç |
+| `Ctrl/⌘ + Enter` | Seçili işlemi çalıştır |
+| `Ctrl/⌘ + 1…6` | Araçlar arasında geçiş |
+| `Esc` | Sayfa değiştirme modundan çık |
 
-| Platform | Paket | Mimari |
+**Gizlilik ve güvenlik**
+
+- Arka uç yalnızca `127.0.0.1` adresini dinler; ağdaki başka cihazlar erişemez
+- `Host` başlığı denetimiyle DNS-rebinding saldırılarına karşı koruma
+- Belgeler yalnızca bellekte tutulur, diske yazılmaz ve uygulama kapanınca silinir
+- Excel çıktısında formül enjeksiyonuna karşı güvenli hücreler
+- Harici font, CDN, analiz servisi veya telemetri yok
+
+## 📦 İndirme ve kurulum
+
+Hazır paketler [GitHub Releases](https://github.com/berksemerci/we-hate-pdf/releases/latest) sayfasındadır.
+Hedef bilgisayarda Python gerekmez.
+
+| Platform | Dosya | Not |
 |---|---|---|
-| 🪟 Windows 10/11 | `we-hate-pdf-windows-x86_64.exe` | x86_64 |
-| 🍎 macOS | `we-hate-pdf-macos-arm64.tar.gz` | Apple Silicon |
-| 🍎 macOS | `we-hate-pdf-macos-x86_64.tar.gz` | Intel |
-| 🐧 Linux | `we-hate-pdf-linux-x86_64.tar.gz` | x86_64 |
+| 🪟 Windows 10/11 (x64) | `WeHatePDF-<sürüm>-windows-x64-setup.exe` | Kurulum sihirbazı; yönetici izni gerekmez |
+| 🪟 Windows (taşınabilir) | `WeHatePDF-<sürüm>-windows-x64-portable.zip` | Kurulum gerektirmez |
+| 🍎 macOS 11+ Apple Silicon | `WeHatePDF-<sürüm>-macos-arm64.dmg` | M1/M2/M3/M4 |
+| 🍎 macOS 11+ Intel | `WeHatePDF-<sürüm>-macos-x86_64.dmg` | |
+| 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.AppImage` | Çoğu dağıtımda doğrudan çalışır |
+| 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.tar.gz` | Arşivden çalıştırma |
 
-Arşivi çıkardıktan sonra uygulamayı çalıştırın. Yerel servis başlatılır ve arayüz
-varsayılan tarayıcıda açılır. Uygulamayı kapatmak için açılan terminal penceresini
-kapatın veya `Ctrl+C` tuşlarına basın.
+Her sürümle birlikte `SHA256SUMS.txt` yayımlanır.
 
-### Linux ve macOS çalıştırma izni
+### Windows
 
-Arşiv izinleri korur. İşletim sistemi yine de çalıştırma izni isterse:
+Kurulum dosyasını çalıştırın. Paket imzalı değilse SmartScreen *"Windows bilgisayarınızı korudu"*
+uyarısı gösterebilir: **Ek bilgi → Yine de çalıştır**. Uygulama, Windows 10/11'de hazır gelen
+Microsoft Edge WebView2 bileşenini kullanır; eksikse kurulum sihirbazı indirme sayfasını önerir.
+
+### macOS
+
+`.dmg` dosyasını açın ve **We Hate PDF**'i *Applications* klasörüne sürükleyin. Notarize edilmemiş
+sürümlerde ilk açılışta uygulamaya sağ tıklayıp **Aç**'ı seçin veya:
 
 ```bash
-chmod +x we-hate-pdf-linux-x86_64
-./we-hate-pdf-linux-x86_64
+xattr -dr com.apple.quarantine "/Applications/We Hate PDF.app"
 ```
 
-macOS için dosya adını indirdiğiniz mimariye göre değiştirin:
+### Linux
 
 ```bash
-chmod +x we-hate-pdf-macos-arm64
-./we-hate-pdf-macos-arm64
+chmod +x WeHatePDF-*-linux-x86_64.AppImage
+./WeHatePDF-*-linux-x86_64.AppImage
 ```
 
-> [!NOTE]
-> Paketler henüz kod imzalama sertifikasıyla imzalanmadığı için Windows SmartScreen
-> veya macOS Gatekeeper ilk çalıştırmada onay isteyebilir.
+AppImage, FUSE 2 gerektirir (Ubuntu 22.04+: `sudo apt install libfuse2`). FUSE yoksa
+`APPIMAGE_EXTRACT_AND_RUN=1` ortam değişkeniyle çalıştırabilirsiniz.
 
-## 🧰 Kaynak koddan kurulum
+## 🧰 Kaynak koddan çalıştırma
 
-### Gereksinimler
-
-- Python **3.11 veya üzeri**
-- Git
-- Önerilen paket yöneticisi: [`uv`](https://docs.astral.sh/uv/)
-- Güncel bir masaüstü web tarayıcısı
-
-### Seçenek A — `uv` ile önerilen kurulum
+Gereksinimler: Python **3.11+**, önerilen paket yöneticisi [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/berksemerci/we-hate-pdf.git
@@ -129,417 +108,167 @@ uv sync --extra dev
 uv run we-hate-pdf
 ```
 
-`uv`, proje için `.venv` sanal ortamını oluşturur ve uyumlu bağımlılıkları yükler.
-
-### Seçenek B — `pip` ile Linux/macOS
+`pip` ile:
 
 ```bash
-git clone https://github.com/berksemerci/we-hate-pdf.git
-cd we-hate-pdf
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
 we-hate-pdf
 ```
 
-### Seçenek C — `pip` ile Windows PowerShell
-
-```powershell
-git clone https://github.com/berksemerci/we-hate-pdf.git
-Set-Location we-hate-pdf
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e .
-we-hate-pdf
-```
-
-PowerShell betik çalıştırmayı engelliyorsa yalnızca mevcut oturum için:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-## ▶️ Kullanım
-
-Normal başlatma:
-
-```bash
-we-hate-pdf
-```
-
-`uv` ortamından başlatma:
-
-```bash
-uv run we-hate-pdf
-```
-
-Tarayıcıyı otomatik açmadan çalıştırma:
-
-```bash
-we-hate-pdf --no-browser
-```
-
-Belirli bir yerel portu tercih etme:
-
-```bash
-we-hate-pdf --port 8080
-```
-
-Sürüm bilgisi:
-
-```bash
-we-hate-pdf --version
-```
-
-| Seçenek | Açıklama |
+| Komut | Açıklama |
 |---|---|
-| `--no-browser` | Servisi başlatır fakat tarayıcıyı otomatik açmaz |
-| `--port PORT` | Başlangıç portunu belirler; doluysa uygun bir sonraki port seçilir |
-| `--version` | Uygulama sürümünü yazdırır ve çıkar |
+| `we-hate-pdf` | Masaüstü penceresinde açar (webview yoksa tarayıcıya düşer) |
+| `we-hate-pdf a.pdf b.pdf` | Dosyaları açılışta yükler |
+| `we-hate-pdf --browser` | Varsayılan tarayıcıda açar |
+| `we-hate-pdf --no-browser` | Yalnızca yerel API'yi başlatır |
+| `we-hate-pdf --port 9000` | Başlangıç portunu seçer (doluysa sıradaki boş port) |
+| `we-hate-pdf --version` | Sürümü yazdırır |
 
-### Sayfa düzenleyici ifadesi
+## 🛠️ Derleme ve paketleme
 
-Arayüz bu ifadeyi otomatik oluşturur. API veya gelişmiş kullanımda sayfa sırası
-`dosya:sayfalar` biçimindedir:
-
-```text
-1:1-3; 2:tümü; 1:7,5,5
-```
-
-Bu örnek sırasıyla:
-
-1. Birinci dosyanın 1–3. sayfalarını,
-2. ikinci dosyanın bütün sayfalarını,
-3. birinci dosyanın 7, 5 ve tekrar 5. sayfasını ekler.
-
-Aynı yöntemle sayfa çıkarabilir, yeniden sıralayabilir, çoğaltabilir veya başka bir
-PDF'den istenen konuma sayfa ekleyebilirsiniz.
-
-## 🛠️ Tek dosyalık uygulama derleme
-
-PyInstaller çapraz derleme yapmaz. Windows çıktısı Windows'ta, macOS çıktısı
-macOS'ta ve Linux çıktısı Linux'ta oluşturulmalıdır.
-
-### `uv` ile eksiksiz derleme
+PyInstaller çapraz derleme yapmaz; her paket kendi işletim sisteminde üretilir. Tek komut,
+uygulamayı ve o platformun yükleyicisini oluşturur:
 
 ```bash
-uv sync --extra build --extra dev
-uv run python scripts/generate_app_icons.py
-uv run pytest
-uv run pyinstaller --noconfirm --clean we-hate-pdf.spec
+uv sync --extra build
+uv run python scripts/build.py
 ```
 
-### `pip` ile eksiksiz derleme
+| Platform | Ek araç | Çıktı (`dist/`) |
+|---|---|---|
+| Windows | [Inno Setup 6](https://jrsoftware.org/isdl.php) (yoksa yalnızca taşınabilir ZIP) | `*-setup.exe`, `*-portable.zip` |
+| macOS | Xcode komut satırı araçları (`codesign`, `hdiutil`) | `*.dmg` |
+| Linux | `appimagetool` (otomatik indirilir), `libfuse2` | `*.AppImage`, `*.tar.gz` |
 
-Önce ilgili platformda sanal ortamı etkinleştirin, ardından:
+`--skip-package` yalnızca PyInstaller klasörünü üretir.
+
+## 🚀 Sürüm yayımlama
+
+`.github/workflows/build-executables.yml` her push ve PR'da üç işletim sisteminde testleri
+çalıştırır; ardından Windows x64, macOS Apple Silicon, macOS Intel ve Linux x86_64 paketlerini
+derleyip smoke testinden geçirir. `v*` etiketi gönderildiğinde tüm paketler ve
+`SHA256SUMS.txt` otomatik olarak GitHub Release'e eklenir:
 
 ```bash
-python -m pip install -e ".[build,dev]"
-python scripts/generate_app_icons.py
-python -m pytest
-pyinstaller --noconfirm --clean we-hate-pdf.spec
+# src/we_hate_pdf/__init__.py içindeki __version__ değerini güncelleyin
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-### Yerel derleme çıktıları
+### Kod imzalama (isteğe bağlı)
 
-| Platform | Varsayılan çıktı |
+İmzasız paketler çalışır ancak işletim sistemi uyarı gösterir. macOS imzalama ve notarizasyon
+için depo **Secrets** bölümüne şunları ekleyin; iş akışı bunları otomatik kullanır:
+
+| Secret | İçerik |
 |---|---|
-| Windows | `dist/we-hate-pdf.exe` |
-| macOS | `dist/we-hate-pdf` |
-| Linux | `dist/we-hate-pdf` |
+| `MACOS_CERTIFICATE` | Base64 kodlu *Developer ID Application* `.p12` sertifikası |
+| `MACOS_CERTIFICATE_PASSWORD` | `.p12` parolası |
+| `MACOS_CODESIGN_IDENTITY` | Örn. `Developer ID Application: Ad Soyad (TEAMID)` |
+| `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Notarizasyon için Apple hesabı ve uygulamaya özel parola |
 
-Derleme sonrası hızlı kontrol:
-
-```bash
-./dist/we-hate-pdf --version
-```
-
-Windows PowerShell karşılığı:
-
-```powershell
-.\dist\we-hate-pdf.exe --version
-```
-
-Oluşturulan dosya Python yorumlayıcısını, uygulama kodunu, PDF/Office
-bağımlılıklarını ve statik arayüzü içerir. Hedef bilgisayarda Python veya paket
-kurulumu gerekmez.
-
-> [!TIP]
-> PyInstaller sistem Python'ında, proje bağımlılıkları `.venv` içinde kuruluysa
-> PyInstaller'ı da aynı sanal ortama kurun. Farklı Python ortamlarını karıştırmak
-> eksik modül içeren paketlere yol açabilir.
-
-## 🎨 Uygulama simgeleri
-
-Ana tasarım kaynağı tarayıcı favicon'udur:
-
-```text
-src/we_hate_pdf/static/favicon.svg
-```
-
-Platform dosyaları aşağıdaki komutla yeniden üretilir:
-
-```bash
-python scripts/generate_app_icons.py
-```
-
-| Dosya | Kullanım |
-|---|---|
-| `assets/app-icon.ico` | Windows çalıştırılabilir dosya simgesi; 16–256 px arası 7 boyut |
-| `assets/app-icon.icns` | macOS uygulama simgesi; 1024 px kaynak |
-| `assets/app-icon.png` | Linux masaüstü/AppImage paketleri için 1024 px kaynak |
-| `src/we_hate_pdf/static/favicon.svg` | Tarayıcı sekmesi favicon'u |
-
-`we-hate-pdf.spec`, Windows ve macOS derlemelerinde doğru simgeyi platforma göre
-otomatik seçer. Linux ELF dosya biçimi gömülü dosya simgesini desteklemez; Linux'ta
-özel simge göstermek için `.desktop`, AppImage, Flatpak veya dağıtıma özel paketleme
-gerekir.
-
-## ⚙️ Otomatik platform derlemeleri
-
-`.github/workflows/build-executables.yml` iş akışı aşağıdaki ortamlarda bağımsız
-derlemeler oluşturur:
-
-- Ubuntu 22.04 — Linux x86_64
-- Windows — Windows x86_64
-- macOS 14 — Apple Silicon
-- macOS 15 Intel — Intel x86_64
-
-İş akışı şu sırayı izler:
-
-1. Python 3.12 ve `uv` ortamını hazırlar.
-2. Uygulama, geliştirme ve derleme bağımlılıklarını kurar.
-3. Test paketini çalıştırır.
-4. ICO, ICNS ve PNG simgelerini üretir.
-5. PyInstaller ile tek dosyalık çalıştırılabilir uygulamayı oluşturur.
-6. `--version` smoke testini çalıştırır.
-7. Platform çıktısını GitHub Actions artifact'i olarak yükler.
-
-İş akışı `main` dalına gönderimde, `v*` sürüm etiketlerinde veya GitHub arayüzünden
-elle çalıştırılabilir. `v*` etiketi kullanıldığında dört platform çıktısı otomatik
-olarak GitHub Release'a eklenir.
-
-Örnek sürüm yayımlama:
-
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
+Windows için bir kod imzalama sertifikası (veya Azure Trusted Signing) ile `*-setup.exe`
+dosyası `signtool` kullanılarak imzalanabilir.
 
 ## 🔌 Yerel HTTP API
 
-API yalnızca uygulamanın çalıştığı bilgisayardaki `127.0.0.1` adresinden erişilebilir.
-Etkileşimli Swagger/ReDoc arayüzleri çevrimdışı çalışma amacıyla kapalıdır. OpenAPI
-şeması yerel olarak `/openapi.json` adresinde sunulur.
+Uygulama arayüzü aynı yerel API'yi kullanır; yalnızca `127.0.0.1` üzerinden erişilebilir.
+OpenAPI şeması `/openapi.json` adresindedir.
 
 | Yöntem | Adres | Form alanları | Açıklama |
 |---|---|---|---|
-| `GET` | `/api/health` | — | Durum ve sürüm bilgisi |
-| `POST` | `/api/page-count` | `file` | Sayfa sayısını döndürür |
-| `POST` | `/api/merge` | `files` | PDF'leri yükleme sırasına göre birleştirir |
-| `POST` | `/api/split` | `file`, `groups` | Sayfa gruplarını ZIP içinde döndürür |
-| `POST` | `/api/organize` | `files`, `pages` | Yeni sayfa kompozisyonu oluşturur |
-| `POST` | `/api/compress` | `file`, `level` | PDF'i `light`, `balanced` veya `strong` seviyesinde sıkıştırır |
-| `POST` | `/api/convert/word` | `file`, `mode` | `fidelity` veya `editable` DOCX üretir |
-| `POST` | `/api/convert/excel` | `file` | Tabloları XLSX çalışma sayfalarına aktarır |
-
-Sağlık kontrolü:
-
-```bash
-curl http://127.0.0.1:8000/api/health
-```
-
-PDF birleştirme örneği:
+| `GET` | `/api/health` | — | Durum, sürüm ve mod bilgisi |
+| `POST` | `/api/documents` | `file` | Önizleme için belgeyi belleğe alır; kimlik ve sayfa sayısı döndürür |
+| `GET` | `/api/documents/{id}/pages/{n}/thumbnail?width=` | — | Sayfa küçük resmi (JPEG) |
+| `DELETE` | `/api/documents/{id}` | — | Önizleme belgesini bellekten siler |
+| `POST` | `/api/page-count` | `file` | Sayfa sayısı |
+| `POST` | `/api/merge` | `files` | PDF'leri gönderim sırasıyla birleştirir |
+| `POST` | `/api/split` | `file`, `groups` | `1-3; 4,6; 5` gruplarını ZIP içinde döndürür |
+| `POST` | `/api/organize` | `files`, `pages` | `1:1-3; 2:tümü; 1:7,5,5` sözdizimiyle yeni PDF |
+| `POST` | `/api/compress` | `file`, `level` | `light`, `balanced`, `strong` |
+| `POST` | `/api/convert/word` | `file`, `mode` | `fidelity` veya `editable` DOCX |
+| `POST` | `/api/convert/excel` | `file` | Tabloları XLSX'e aktarır |
 
 ```bash
+we-hate-pdf --no-browser --port 8000 &
 curl -X POST http://127.0.0.1:8000/api/merge \
-  -F "files=@birinci.pdf" \
-  -F "files=@ikinci.pdf" \
-  --output birlestirilmis.pdf
-```
-
-Dengeli sıkıştırma örneği:
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/compress \
-  -F "file=@belge.pdf" \
-  -F "level=balanced" \
-  --output sikistirilmis.pdf
+  -F "files=@birinci.pdf" -F "files=@ikinci.pdf" -o birlestirilmis.pdf
 ```
 
 ## 🗃️ Proje yapısı
 
 ```text
 we-hate-pdf/
-├── .github/
-│   └── workflows/
-│       └── build-executables.yml   # Çoklu platform derleme ve release
-├── assets/
-│   ├── app-icon.ico                # Windows uygulama simgesi
-│   ├── app-icon.icns               # macOS uygulama simgesi
-│   └── app-icon.png                # Linux paketleme simgesi
+├── .github/workflows/build-executables.yml  # Test, 4 platform derlemesi, release
+├── assets/                                  # Uygulama simgeleri (ICO, ICNS, PNG)
+├── packaging/
+│   ├── windows/installer.iss                # Inno Setup kurulum sihirbazı
+│   └── linux/                               # AppImage AppRun ve .desktop dosyası
 ├── scripts/
-│   └── generate_app_icons.py       # Platform simgelerini üretir
+│   ├── build.py                             # Platforma göre derleme + paketleme
+│   ├── launcher.py                          # PyInstaller giriş noktası
+│   └── generate_app_icons.py                # Simgeleri favicon tasarımından üretir
 ├── src/we_hate_pdf/
-│   ├── static/
-│   │   ├── index.html              # Uygulama arayüzü
-│   │   ├── style.css               # Responsive tasarım sistemi
-│   │   ├── app.js                  # Arayüz ve sürükle-bırak davranışları
-│   │   └── favicon.svg             # Tarayıcı favicon'u
-│   ├── __main__.py                 # Yerel başlatıcı ve tarayıcı açılışı
-│   ├── app.py                      # FastAPI uç noktaları
-│   ├── conversion_service.py       # Word ve Excel dönüşümleri
-│   ├── pdf_service.py              # Birleştirme, bölme, düzenleme, sıkıştırma
-│   ├── ranges.py                   # Sayfa aralığı ayrıştırma
-│   └── errors.py                   # Kullanıcıya güvenli hata iletimi
-├── tests/                          # Birim ve servis testleri
-├── pyproject.toml                  # Paket ve araç yapılandırması
-├── we-hate-pdf.spec                # PyInstaller tek dosya tarifi
-├── LICENSE
-└── README.md
+│   ├── static/                              # Arayüz (HTML, CSS, JS)
+│   ├── __main__.py                          # Komut satırı ve başlatma modları
+│   ├── desktop.py                           # Yerel pencere, kaydetme penceresi köprüsü
+│   ├── app.py                               # FastAPI uç noktaları
+│   ├── pdf_service.py                       # Birleştirme, bölme, düzenleme, sıkıştırma
+│   ├── conversion_service.py                # Word ve Excel dönüşümleri
+│   ├── preview.py                           # Sayfa küçük resimleri (PDFium)
+│   ├── store.py                             # Bellek içi, boyut sınırlı geçici depo
+│   ├── ranges.py                            # Sayfa aralığı ayrıştırma
+│   └── errors.py                            # Kullanıcıya güvenli hata iletimi
+├── tests/
+├── pyproject.toml
+└── we-hate-pdf.spec                         # PyInstaller tarifi (Windows/macOS/Linux)
 ```
 
-## 🧪 Test ve geliştirme
-
-Geliştirme ortamını hazırlama:
+## 🧪 Geliştirme
 
 ```bash
-uv sync --extra dev --extra build
-```
-
-Testleri çalıştırma:
-
-```bash
-uv run pytest
-```
-
-Import düzeni kontrolü:
-
-```bash
-uv run ruff check --select I src tests
-```
-
-JavaScript sözdizimi kontrolü:
-
-```bash
+uv sync --extra dev
+uv run pytest                      # testler
+uv run ruff check src tests scripts
 node --check src/we_hate_pdf/static/app.js
+uv run we-hate-pdf --browser       # arayüzü tarayıcı geliştirici araçlarıyla incelemek için
 ```
-
-### Temel teknoloji bileşenleri
 
 | Katman | Teknoloji |
 |---|---|
-| Yerel web servisi | FastAPI, Uvicorn |
+| Masaüstü penceresi | pywebview (WebView2 / WebKit / Qt WebEngine) |
+| Yerel API | FastAPI, Uvicorn |
 | PDF okuma/yazma | pypdf, pdfplumber |
-| PDF sayfa görüntüleme | pypdfium2, Pillow |
-| Word çıktısı | python-docx |
-| Excel çıktısı | openpyxl |
-| Masaüstü paketleme | PyInstaller |
-| Test | pytest |
+| Sayfa görüntüleme | pypdfium2, Pillow |
+| Word / Excel | python-docx, openpyxl |
+| Paketleme | PyInstaller, Inno Setup, hdiutil, appimagetool |
 
 ## ⚠️ Bilinen sınırlar
 
-- Taranmış PDF'lerde henüz OCR uygulanmaz.
+- Taranmış PDF'lerde OCR yoktur; metin katmanı olmayan sayfalar Word'e görüntü olarak aktarılır.
 - Parola korumalı PDF'ler işlenmez.
-- Karmaşık sütunlar, vektör çizimler ve iç içe tablolar birebir korunmayabilir.
-- PDF içindeki mevcut metni yerinde düzenleme özelliği bulunmaz.
-- Word ve Excel dönüşüm kalitesi kaynak PDF'in yapısına bağlıdır.
-- Çok büyük veya yoğun görselli belgelerde işlem süresi ve bellek kullanımı artabilir.
-- İmzasız çalıştırılabilir dosyalar işletim sistemi güvenlik uyarısı gösterebilir.
-
-### Word dönüşüm modları
-
-- **Görünümü koru (`fidelity`)**: Sayfaları yüksek çözünürlüklü görsel olarak
-  yerleştirir. Görsel doğruluk yüksektir; metin doğrudan düzenlenemez.
-- **Düzenlenebilir (`editable`)**: Metin, tablo ve görselleri ayrı öğelere çıkarır.
-  İçerik düzenlenebilir; karmaşık yerleşimlerde farklılık oluşabilir.
-
-### Excel dönüşümü
-
-Algılanan tablolar ayrı çalışma sayfalarına yazılır. Tablo algılanmayan sayfalarda
-çıkarılabilen metin satırları kullanılır. Taranmış görüntüler OCR olmadığı için veri
-tablosuna dönüştürülmez.
-
-## 🩺 Sorun giderme
-
-<details>
-<summary><strong>Uygulama açılıyor fakat tarayıcı gelmiyor</strong></summary>
-
-Terminalde gösterilen `http://127.0.0.1:PORT` adresini tarayıcıya elle yazın veya:
-
-```bash
-we-hate-pdf --no-browser
-```
-
-komutuyla servis adresini kontrol edin.
-</details>
-
-<details>
-<summary><strong>Linux/macOS “Permission denied” hatası veriyor</strong></summary>
-
-```bash
-chmod +x we-hate-pdf
-./we-hate-pdf
-```
-</details>
-
-<details>
-<summary><strong>8000 numaralı port kullanımda</strong></summary>
-
-Uygulama `8000–8019` aralığında uygun portu otomatik arar. İsterseniz başlangıç
-portunu değiştirebilirsiniz:
-
-```bash
-we-hate-pdf --port 9000
-```
-</details>
-
-<details>
-<summary><strong>Windows veya macOS güvenlik uyarısı gösteriyor</strong></summary>
-
-Paketler henüz kod imzalama sertifikasına sahip değildir. Dosyayı yalnızca resmi
-GitHub Releases sayfasından indirdiğinizi ve sürümle yayımlanan SHA-256 değerini
-doğruladığınızı kontrol edin.
-</details>
-
-<details>
-<summary><strong>Linux dosyasında özel uygulama simgesi görünmüyor</strong></summary>
-
-Ham ELF çalıştırılabilir dosyaları Windows `.exe` dosyaları gibi gömülü simge
-taşımaz. `assets/app-icon.png`, `.desktop`, AppImage, Flatpak veya dağıtıma özel
-paket üretiminde kullanılmak üzere sağlanır.
-</details>
+- Karmaşık sütunlar, vektör çizimler ve iç içe tablolar düzenlenebilir dönüşümde birebir korunmayabilir.
+- İmzasız paketler ilk açılışta işletim sistemi uyarısı gösterebilir.
 
 ## 🗺️ Yol haritası
 
+- [x] Yerel masaüstü penceresi ve kurulum paketleri
+- [x] Sayfa küçük resimleri ve görsel sayfa düzenleyici
+- [x] Koyu tema
 - [ ] OCR ile taranmış belge desteği
-- [ ] Sayfa küçük resimleri ve görsel önizleme
 - [ ] Döndürme, filigran ve sayfa numarası araçları
 - [ ] Parola ekleme ve kaldırma
-- [ ] İmzalı Windows ve macOS paketleri
-- [ ] AppImage/Flatpak tabanlı Linux masaüstü paketi
-- [ ] Çoklu dil desteği
+- [ ] Otomatik güncelleme bildirimi
+- [ ] Çoklu dil desteği (İngilizce arayüz)
 
 ## 🤝 Katkıda bulunma
 
-1. Depoyu fork edin.
-2. Değişiklik için ayrı bir dal oluşturun.
-3. Testleri çalıştırın.
-4. Açıklayıcı bir pull request gönderin.
-
-Büyük değişikliklerde uygulamaya başlamadan önce yaklaşımı bir issue üzerinden
-netleştirmeniz önerilir.
+1. Depoyu fork edin ve ayrı bir dal açın.
+2. `uv run pytest` ve `uv run ruff check src tests scripts` komutlarının geçtiğinden emin olun.
+3. Açıklayıcı bir pull request gönderin.
 
 ## 📄 Lisans
 
-We Hate PDF, [MIT Lisansı](LICENSE) ile yayımlanır. Projeyi kullanabilir,
-değiştirebilir ve lisans koşullarına uyarak dağıtabilirsiniz.
-
----
-
-<div align="center">
-  <strong>WE HATE <span style="color:#ff513e">PDF</span></strong><br />
-  <sub>Made for people who have better things to do.</sub>
-</div>
+[MIT](LICENSE). Linux paketleri LGPL lisanslı Qt for Python (PySide6) içerir.

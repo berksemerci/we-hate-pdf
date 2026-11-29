@@ -1,97 +1,115 @@
+"use strict";
+
+/* ───────────── Tool definitions ───────────── */
 const configs = {
   merge: {
-    step: "01 / BİRLEŞTİR",
-    title: "PDF’lerini birleştir",
+    group: "Düzenle",
+    title: "PDF’leri birleştir",
     description: "Dosyaları istediğin sıraya getir; tek ve temiz bir PDF oluştur.",
-    button: "PDF’LERİ BİRLEŞTİR",
+    button: "PDF’leri birleştir",
     endpoint: "/api/merge",
     multiple: true,
     minFiles: 2,
     maxFiles: 30,
     queueTitle: "Birleştirme sırası",
     queueHelp: "Kartları sürükle veya okları kullan; çıktı bu sırayla oluşur.",
+    dropTitle: "Birleştirilecek PDF’leri buraya bırak",
   },
   split: {
-    step: "02 / AKILLI BÖL",
-    title: "PDF’i istediğin gibi böl",
+    group: "Düzenle",
+    title: "PDF’i böl",
     description: "Her sayfayı ayır, eşit parçalar oluştur veya kendi kesim noktalarını belirle.",
-    button: "PDF’İ BÖL",
+    button: "PDF’i böl",
     endpoint: "/api/split",
     multiple: false,
     queueTitle: "Kaynak belge",
-    queueHelp: "Bölmek istediğin tek PDF dosyası.",
+    queueHelp: "Bölünecek PDF dosyası.",
+    dropTitle: "Bölünecek PDF’i buraya bırak",
   },
   organize: {
-    step: "03 / SAYFA DÜZENLE",
-    title: "Yeni sayfa akışını oluştur",
-    description: "Sayfaları çıkar, çoğalt, değiştir veya başka PDF’lerden yenilerini ekle.",
-    button: "YENİ PDF’İ OLUŞTUR",
+    group: "Düzenle",
+    title: "Sayfaları düzenle",
+    description: "Sayfaları sil, çoğalt, yeniden sırala veya başka PDF’lerden araya sayfa ekle.",
+    button: "Yeni PDF’i oluştur",
     endpoint: "/api/organize",
     multiple: true,
     maxFiles: 10,
     queueTitle: "Kaynak belgeler",
-    queueHelp: "Sayfa havuzunda kullanacağın PDF dosyaları.",
+    queueHelp: "Sayfa havuzunda kullanılacak PDF dosyaları.",
+    dropTitle: "Düzenlenecek PDF’leri buraya bırak",
   },
   compress: {
-    step: "04 / PDF SIKIŞTIR",
-    title: "PDF boyutunu küçült",
-    description: "Görüntüleri akıllıca yeniden örnekle, tekrar eden verileri temizle ve daha hafif bir PDF oluştur.",
-    button: "PDF’İ SIKIŞTIR",
+    group: "Düzenle",
+    title: "PDF’i sıkıştır",
+    description: "Görselleri akıllıca yeniden örnekle, tekrar eden verileri temizle; metin ve yapı korunur.",
+    button: "PDF’i sıkıştır",
     endpoint: "/api/compress",
     multiple: false,
     queueTitle: "Sıkıştırılacak belge",
     queueHelp: "Metin ve sayfa yapısı korunurken görseller optimize edilir.",
+    dropTitle: "Sıkıştırılacak PDF’i buraya bırak",
   },
   word: {
-    step: "05 / WORD’E AKTAR",
-    title: "PDF’i Word’e aktar",
-    description: "Okunabilir metni sayfa sınırlarını koruyarak düzenlenebilir DOCX’e çıkar.",
-    button: "WORD’E DÖNÜŞTÜR",
+    group: "Dönüştür",
+    title: "PDF’i Word’e dönüştür",
+    description: "PDF içeriğini düzenlenebilir veya görünümü korunmuş bir DOCX belgesine aktar.",
+    button: "Word’e dönüştür",
     endpoint: "/api/convert/word",
     multiple: false,
     queueTitle: "Kaynak belge",
     queueHelp: "Word’e dönüştürülecek PDF dosyası.",
+    dropTitle: "Dönüştürülecek PDF’i buraya bırak",
   },
   excel: {
-    step: "06 / EXCEL’E AKTAR",
-    title: "PDF tablolarını Excel’e aktar",
-    description: "Algılanan tabloları ayrı çalışma sayfalarıyla düzenlenebilir XLSX’e çıkar.",
-    button: "EXCEL’E DÖNÜŞTÜR",
+    group: "Dönüştür",
+    title: "PDF’i Excel’e dönüştür",
+    description: "Algılanan tabloları ayrı çalışma sayfalarıyla düzenlenebilir bir XLSX dosyasına çıkar.",
+    button: "Excel’e dönüştür",
     endpoint: "/api/convert/excel",
     multiple: false,
     queueTitle: "Kaynak belge",
     queueHelp: "Tabloları çıkarılacak PDF dosyası.",
+    dropTitle: "Dönüştürülecek PDF’i buraya bırak",
   },
 };
 
-const sourceColors = ["#ff513e", "#3478d4", "#2b8a62", "#9b5de5", "#d88318", "#cf3f78", "#59715a", "#6858cf", "#168b9c", "#8a5a38"];
+const sourceColors = ["#ff513e", "#3b82f6", "#16a34a", "#a855f7", "#f59e0b", "#ec4899", "#0ea5e9", "#84cc16", "#6366f1", "#14b8a6"];
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-const form = document.querySelector("#upload-form");
-const fileInput = document.querySelector("#file-input");
-const dropzone = document.querySelector("#dropzone");
-const fileList = document.querySelector("#file-list");
-const queueSection = document.querySelector("#queue-section");
-const splitOptions = document.querySelector("#split-options");
-const organizeOptions = document.querySelector("#organize-options");
-const conversionOptions = document.querySelector("#conversion-options");
-const compressionOptions = document.querySelector("#compression-options");
-const sourceLibrary = document.querySelector("#source-library");
-const pageSequence = document.querySelector("#page-sequence");
-const splitPreview = document.querySelector("#split-preview-text");
-const selectionSummary = document.querySelector("#selection-summary");
-const replaceNotice = document.querySelector("#replace-notice");
-const submit = document.querySelector("#submit-button");
-const buttonLabel = document.querySelector("#button-label");
-const message = document.querySelector("#message");
+/* ───────────── Elements ───────────── */
+const $ = (selector) => document.querySelector(selector);
+const form = $("#upload-form");
+const fileInput = $("#file-input");
+const dropzone = $("#dropzone");
+const fileList = $("#file-list");
+const queueSection = $("#queue-section");
+const splitOptions = $("#split-options");
+const organizeOptions = $("#organize-options");
+const conversionOptions = $("#conversion-options");
+const compressionOptions = $("#compression-options");
+const sourceLibrary = $("#source-library");
+const pageSequence = $("#page-sequence");
+const splitPreview = $("#split-preview-text");
+const splitChips = $("#split-chips");
+const selectionSummary = $("#selection-summary");
+const replaceNotice = $("#replace-notice");
+const submit = $("#submit-button");
+const buttonLabel = $("#button-label");
+const message = $("#message");
+const resultBox = $("#result");
+const dropOverlay = $("#drop-overlay");
 const toolButtons = [...document.querySelectorAll(".tool")];
 
+/* ───────────── State ───────────── */
 let currentTool = "merge";
 let nextFileId = 1;
 let draggedFileId = null;
 let draggedPageIndex = null;
+let busy = false;
+let lastSaved = null;
 const state = {
   files: [],
-  metadata: new Map(),
+  metadata: new Map(), // id -> { status, pages, docId, error }
   outputPages: [],
   splitMode: "every",
   conversionMode: "fidelity",
@@ -99,54 +117,78 @@ const state = {
   replaceIndex: null,
 };
 
+/* ───────────── Helpers ───────────── */
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "i");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function desktopApi() {
+  return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1048576) return `${Math.ceil(bytes / 1024)} KB`;
+  return `${(bytes / 1048576).toFixed(1).replace(".", ",")} MB`;
+}
+
+function fileKey(file) {
+  return `${file.name}:${file.size}:${file.lastModified}`;
+}
+
+function thumbnail(fileId, page, width = 180) {
+  const wrapper = el("span", "thumb");
+  const docId = state.metadata.get(fileId)?.docId;
+  if (!docId) return wrapper;
+  const image = new Image();
+  image.alt = "";
+  image.decoding = "async";
+  image.loading = "lazy";
+  image.draggable = false;
+  image.addEventListener("load", () => {
+    image.classList.add("loaded");
+    wrapper.classList.add("ready");
+  });
+  image.addEventListener("error", () => wrapper.classList.add("failed"));
+  // Two fixed render sizes keep the server-side thumbnail cache effective.
+  const pixels = width <= 100 ? 208 : 368;
+  image.src = `/api/documents/${encodeURIComponent(docId)}/pages/${page}/thumbnail?width=${pixels}`;
+  wrapper.append(image);
+  return wrapper;
+}
+
+/* ───────────── Tool switching ───────────── */
 toolButtons.forEach((button, index) => {
   button.addEventListener("click", () => selectTool(button.dataset.tool));
   button.addEventListener("keydown", (event) => {
-    let targetIndex = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") targetIndex = (index + 1) % toolButtons.length;
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") targetIndex = (index - 1 + toolButtons.length) % toolButtons.length;
-    if (event.key === "Home") targetIndex = 0;
-    if (event.key === "End") targetIndex = toolButtons.length - 1;
-    if (targetIndex === null) return;
+    let target = null;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") target = (index + 1) % toolButtons.length;
+    if (event.key === "ArrowUp" || event.key === "ArrowLeft") target = (index - 1 + toolButtons.length) % toolButtons.length;
+    if (event.key === "Home") target = 0;
+    if (event.key === "End") target = toolButtons.length - 1;
+    if (target === null) return;
     event.preventDefault();
-    toolButtons[targetIndex].focus();
+    toolButtons[target].focus();
+    selectTool(toolButtons[target].dataset.tool);
   });
 });
-
-document.querySelectorAll("[data-split-mode]").forEach((button) => {
-  button.addEventListener("click", () => setSplitMode(button.dataset.splitMode));
-});
-
-document.querySelectorAll("[data-conversion-mode]").forEach((button) => {
-  button.addEventListener("click", () => setConversionMode(button.dataset.conversionMode));
-});
-
-document.querySelectorAll("[data-compression-level]").forEach((button) => {
-  button.addEventListener("click", () => setCompressionLevel(button.dataset.compressionLevel));
-});
-
-["#chunk-size", "#split-after", "#custom-groups"].forEach((selector) => {
-  document.querySelector(selector).addEventListener("input", () => {
-    updateSplitPreview();
-    updateSubmitState();
-  });
-});
-
-document.querySelector("#clear-files").addEventListener("click", clearFiles);
-document.querySelector("#clear-pages").addEventListener("click", () => {
-  state.outputPages = [];
-  cancelReplace();
-  renderSequence();
-  updateSubmitState();
-});
-document.querySelector("#reverse-pages").addEventListener("click", () => {
-  state.outputPages.reverse();
-  cancelReplace();
-  renderSequence();
-});
-document.querySelector("#cancel-replace").addEventListener("click", cancelReplace);
 
 function selectTool(tool) {
+  if (busy || !configs[tool]) return;
+  const previous = currentTool;
   currentTool = tool;
   const config = configs[tool];
   toolButtons.forEach((button) => {
@@ -156,84 +198,107 @@ function selectTool(tool) {
     button.tabIndex = active ? 0 : -1;
   });
   form.setAttribute("aria-labelledby", `tool-${tool}`);
-  document.querySelector("#step-label").textContent = config.step;
-  document.querySelector("#panel-title").textContent = config.title;
-  document.querySelector("#panel-description").textContent = config.description;
-  document.querySelector("#queue-title").textContent = config.queueTitle;
-  document.querySelector("#queue-help").textContent = config.queueHelp;
+  $("#step-label").textContent = config.group;
+  $("#panel-title").textContent = config.title;
+  $("#panel-description").textContent = config.description;
+  $("#queue-title").textContent = config.queueTitle;
+  $("#queue-help").textContent = config.queueHelp;
+  $("#drop-title").textContent = config.dropTitle;
   buttonLabel.textContent = config.button;
   fileInput.multiple = config.multiple;
   splitOptions.hidden = tool !== "split";
   organizeOptions.hidden = tool !== "organize";
   conversionOptions.hidden = tool !== "word";
   compressionOptions.hidden = tool !== "compress";
-  clearFiles();
+  hideResult();
   hideMessage();
+
+  // Keep compatible files when switching tools instead of throwing them away.
+  if (previous !== tool && state.files.length) {
+    if (!config.multiple && state.files.length > 1) {
+      state.files.slice(1).forEach((entry) => forgetFile(entry.id));
+      state.files = state.files.slice(0, 1);
+    }
+    if (config.maxFiles && state.files.length > config.maxFiles) {
+      state.files.slice(config.maxFiles).forEach((entry) => forgetFile(entry.id));
+      state.files = state.files.slice(0, config.maxFiles);
+    }
+    state.outputPages = [];
+    state.replaceIndex = null;
+    if (tool === "organize") seedOrganize();
+  }
+  renderAll();
 }
 
+/* ───────────── File intake ───────────── */
 fileInput.addEventListener("change", () => {
   addFiles([...fileInput.files]);
   fileInput.value = "";
 });
+$("#add-more").addEventListener("click", () => fileInput.click());
 
-["dragenter", "dragover"].forEach((eventName) => {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.add("dragging");
-  });
+let dragDepth = 0;
+const hasFiles = (event) => [...(event.dataTransfer?.types || [])].includes("Files");
+window.addEventListener("dragenter", (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  dragDepth += 1;
+  dropOverlay.hidden = false;
+});
+window.addEventListener("dragover", (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+});
+window.addEventListener("dragleave", (event) => {
+  if (!hasFiles(event)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) dropOverlay.hidden = true;
+});
+window.addEventListener("drop", (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  dragDepth = 0;
+  dropOverlay.hidden = true;
+  if (!busy) addFiles([...event.dataTransfer.files]);
 });
 
-["dragleave", "drop"].forEach((eventName) => {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.remove("dragging");
-  });
-});
-
-dropzone.addEventListener("drop", (event) => addFiles([...event.dataTransfer.files]));
-
-function addFiles(incomingFiles) {
-  const pdfs = incomingFiles.filter((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
+function addFiles(incoming) {
+  const pdfs = incoming.filter((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
   if (!pdfs.length) {
-    showMessage("Lütfen PDF biçiminde bir dosya seç.");
+    showMessage("Yalnızca PDF dosyaları eklenebilir.");
     return;
   }
   const config = configs[currentTool];
-  const existingKeys = config.multiple
-    ? new Set(state.files.map(({ file }) => `${file.name}:${file.size}:${file.lastModified}`))
-    : new Set();
-  const uniquePdfs = pdfs.filter((file) => !existingKeys.has(`${file.name}:${file.size}:${file.lastModified}`));
+  const known = config.multiple ? new Set(state.files.map(({ file }) => fileKey(file))) : new Set();
+  const unique = pdfs.filter((file) => !known.has(fileKey(file)));
   if (!config.multiple) clearFiles(false);
-  const available = config.maxFiles ? Math.max(0, config.maxFiles - state.files.length) : uniquePdfs.length;
-  const selected = (config.multiple ? uniquePdfs.slice(0, available) : uniquePdfs.slice(0, 1));
-  const wasEmpty = state.files.length === 0;
+  const room = config.maxFiles ? Math.max(0, config.maxFiles - state.files.length) : unique.length;
+  const selected = config.multiple ? unique.slice(0, room) : unique.slice(0, 1);
   const entries = selected.map((file) => ({ id: nextFileId++, file }));
   state.files.push(...entries);
-  if (config.maxFiles && uniquePdfs.length > available) {
-    showMessage(`Bu araçta tek seferde en fazla ${config.maxFiles} PDF kullanılabilir.`);
-  } else {
-    hideMessage();
-  }
+  hideResult();
+  if (config.maxFiles && unique.length > room) showMessage(`Bu araçta en fazla ${config.maxFiles} PDF kullanılabilir.`);
+  else if (!config.multiple && pdfs.length > 1) showMessage("Bu araç tek dosyayla çalışır; ilk PDF seçildi.");
+  else hideMessage();
+  entries.forEach((entry) => loadDocument(entry));
   renderAll();
-  if (currentTool === "split" || currentTool === "organize") {
-    entries.forEach((entry, index) => loadPageCount(entry, wasEmpty && index === 0));
-  }
 }
 
-async function loadPageCount(entry, seedOutput = false) {
+async function loadDocument(entry) {
   state.metadata.set(entry.id, { status: "loading" });
-  renderAll();
   const data = new FormData();
   data.append("file", entry.file);
   try {
-    const response = await fetch("/api/page-count", { method: "POST", body: data });
+    const response = await fetch("/api/documents", { method: "POST", body: data });
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.detail || "Sayfa sayısı okunamadı.");
-    if (!state.files.some((item) => item.id === entry.id)) return;
-    state.metadata.set(entry.id, { status: "ready", pages: body.pages });
-    if (currentTool === "organize" && seedOutput && state.outputPages.length === 0) {
-      state.outputPages = Array.from({ length: body.pages }, (_, index) => ({ fileId: entry.id, page: index + 1 }));
+    if (!response.ok) throw new Error(body.detail || "Belge okunamadı.");
+    if (!state.files.some((item) => item.id === entry.id)) {
+      fetch(`/api/documents/${body.id}`, { method: "DELETE" }).catch(() => {});
+      return;
     }
+    state.metadata.set(entry.id, { status: "ready", pages: body.pages, docId: body.id });
+    if (currentTool === "organize") seedOrganize();
   } catch (error) {
     if (!state.files.some((item) => item.id === entry.id)) return;
     state.metadata.set(entry.id, { status: "error", error: error.message });
@@ -242,21 +307,37 @@ async function loadPageCount(entry, seedOutput = false) {
   renderAll();
 }
 
+function seedOrganize() {
+  // Start the new document with every page of the first ready source.
+  if (state.outputPages.length) return;
+  const first = state.files[0];
+  const meta = first && state.metadata.get(first.id);
+  if (meta?.status !== "ready") return;
+  state.outputPages = Array.from({ length: meta.pages }, (_, index) => ({ fileId: first.id, page: index + 1 }));
+}
+
+function forgetFile(id) {
+  const docId = state.metadata.get(id)?.docId;
+  if (docId) fetch(`/api/documents/${docId}`, { method: "DELETE" }).catch(() => {});
+  state.metadata.delete(id);
+}
+
 function clearFiles(render = true) {
+  state.files.forEach((entry) => forgetFile(entry.id));
   state.files = [];
-  state.metadata.clear();
   state.outputPages = [];
   state.replaceIndex = null;
   fileInput.value = "";
   if (render) {
-    renderAll();
+    hideResult();
     hideMessage();
+    renderAll();
   }
 }
 
 function removeFile(id) {
+  forgetFile(id);
   state.files = state.files.filter((entry) => entry.id !== id);
-  state.metadata.delete(id);
   state.outputPages = state.outputPages.filter((page) => page.fileId !== id);
   cancelReplace();
   renderAll();
@@ -273,15 +354,19 @@ function moveFile(id, offset) {
 
 function reorderFile(sourceId, targetId) {
   if (sourceId === targetId) return;
-  const sourceIndex = state.files.findIndex((entry) => entry.id === sourceId);
-  const targetIndex = state.files.findIndex((entry) => entry.id === targetId);
-  if (sourceIndex < 0 || targetIndex < 0) return;
-  const [entry] = state.files.splice(sourceIndex, 1);
-  state.files.splice(targetIndex, 0, entry);
+  const from = state.files.findIndex((entry) => entry.id === sourceId);
+  const to = state.files.findIndex((entry) => entry.id === targetId);
+  if (from < 0 || to < 0) return;
+  const [entry] = state.files.splice(from, 1);
+  state.files.splice(to, 0, entry);
   renderAll();
 }
 
+$("#clear-files").addEventListener("click", () => clearFiles());
+
+/* ───────────── Rendering ───────────── */
 function renderAll() {
+  form.classList.toggle("has-files", state.files.length > 0);
   renderFiles();
   renderSourceLibrary();
   renderSequence();
@@ -292,55 +377,53 @@ function renderAll() {
 
 function renderFiles() {
   queueSection.hidden = state.files.length === 0;
+  const multiple = configs[currentTool].multiple;
+  const sortable = multiple && state.files.length > 1;
   fileList.replaceChildren();
   state.files.forEach((entry, index) => {
-    const metadata = state.metadata.get(entry.id);
-    const card = document.createElement("div");
-    card.className = "file-card";
-    card.draggable = Boolean(configs[currentTool].multiple && state.files.length > 1);
+    const meta = state.metadata.get(entry.id);
+    const card = el("div", "file-card");
+    card.draggable = sortable;
     card.dataset.fileId = entry.id;
 
-    const handle = document.createElement("span");
-    handle.className = "drag-handle";
-    handle.textContent = card.draggable ? "⠿" : "·";
-    handle.setAttribute("aria-hidden", "true");
+    const grip = el("span", "grip");
+    grip.append(icon("grip"));
 
-    const number = document.createElement("span");
-    number.className = "file-number";
-    number.textContent = String(index + 1).padStart(2, "0");
+    const preview = meta?.status === "ready" ? thumbnail(entry.id, 1, 44) : el("span", "thumb");
+    if (meta?.status === "error") preview.classList.add("failed");
 
-    const info = document.createElement("span");
-    info.className = "file-info";
-    const name = document.createElement("strong");
-    name.textContent = entry.file.name;
-    const size = document.createElement("small");
-    size.textContent = formatBytes(entry.file.size);
-    info.append(name, size);
+    const info = el("span", "file-info");
+    const name = el("strong");
+    if (multiple) name.append(el("span", "file-order", `${index + 1}.`));
+    name.append(entry.file.name);
+    name.title = entry.file.name;
+    const detail = el("small");
+    if (meta?.status === "ready") detail.textContent = `${meta.pages} sayfa · ${formatBytes(entry.file.size)}`;
+    else if (meta?.status === "error") {
+      detail.textContent = meta.error;
+      detail.classList.add("error");
+    } else detail.textContent = `${formatBytes(entry.file.size)} · okunuyor…`;
+    info.append(name, detail);
 
-    const badge = document.createElement("span");
-    badge.className = "page-badge";
-    if (metadata?.status === "ready") badge.textContent = `${metadata.pages} SAYFA`;
-    else if (metadata?.status === "loading") badge.textContent = "OKUNUYOR…";
-    else if (metadata?.status === "error") badge.textContent = "OKUNAMADI";
-    else badge.textContent = currentTool === "merge" ? "PDF" : "HAZIR";
-
-    const actions = document.createElement("span");
-    actions.className = "file-actions";
-    actions.append(
-      iconButton("↑", "Yukarı taşı", () => moveFile(entry.id, -1), index === 0 || !configs[currentTool].multiple),
-      iconButton("↓", "Aşağı taşı", () => moveFile(entry.id, 1), index === state.files.length - 1 || !configs[currentTool].multiple),
-      iconButton("×", "Listeden çıkar", () => removeFile(entry.id)),
-    );
-    card.append(handle, number, info, badge, actions);
+    const actions = el("span", "file-actions");
+    if (multiple) {
+      actions.append(
+        iconButton("up", "Yukarı taşı", () => moveFile(entry.id, -1), index === 0),
+        iconButton("down", "Aşağı taşı", () => moveFile(entry.id, 1), index === state.files.length - 1),
+      );
+    }
+    actions.append(iconButton("x", "Listeden çıkar", () => removeFile(entry.id), false, "danger"));
+    card.append(grip, preview, info, el("span"), actions);
 
     card.addEventListener("dragstart", (event) => {
       draggedFileId = entry.id;
       card.classList.add("dragging-card");
       event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", String(entry.id));
     });
     card.addEventListener("dragend", () => {
       draggedFileId = null;
-      document.querySelectorAll(".file-card").forEach((item) => item.classList.remove("dragging-card", "drag-over"));
+      fileList.querySelectorAll(".file-card").forEach((item) => item.classList.remove("dragging-card", "drag-over"));
     });
     card.addEventListener("dragover", (event) => {
       if (draggedFileId === null) return;
@@ -351,23 +434,34 @@ function renderFiles() {
     card.addEventListener("drop", (event) => {
       if (draggedFileId === null) return;
       event.preventDefault();
+      event.stopPropagation();
       reorderFile(draggedFileId, entry.id);
     });
     fileList.append(card);
   });
 }
 
-function iconButton(text, label, handler, disabled = false) {
-  const button = document.createElement("button");
+function iconButton(name, label, handler, disabled = false, extraClass = "") {
+  const button = el("button", `icon-button ${extraClass}`.trim());
   button.type = "button";
-  button.className = "icon-button";
-  button.textContent = text;
   button.title = label;
   button.setAttribute("aria-label", label);
   button.disabled = disabled;
+  button.append(icon(name));
   button.addEventListener("click", handler);
   return button;
 }
+
+/* ───────────── Split ───────────── */
+document.querySelectorAll("[data-split-mode]").forEach((button) => {
+  button.addEventListener("click", () => setSplitMode(button.dataset.splitMode));
+});
+["#chunk-size", "#split-after", "#custom-groups"].forEach((selector) => {
+  $(selector).addEventListener("input", () => {
+    updateSplitPreview();
+    updateSubmitState();
+  });
+});
 
 function setSplitMode(mode) {
   state.splitMode = mode;
@@ -383,36 +477,18 @@ function setSplitMode(mode) {
   updateSubmitState();
 }
 
-function setConversionMode(mode) {
-  state.conversionMode = mode;
-  document.querySelectorAll("[data-conversion-mode]").forEach((button) => {
-    const active = button.dataset.conversionMode === mode;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-}
-
-function setCompressionLevel(level) {
-  state.compressionLevel = level;
-  document.querySelectorAll("[data-compression-level]").forEach((button) => {
-    const active = button.dataset.compressionLevel === level;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-}
-
 function getSplitGroups(validate = false) {
   const entry = state.files[0];
   const pageCount = entry ? state.metadata.get(entry.id)?.pages : null;
   if (!pageCount) {
-    if (validate) throw new Error("Önce sayfa sayısının okunmasını bekle.");
+    if (validate) throw new Error("Önce belgenin okunmasını bekle.");
     return null;
   }
   if (state.splitMode === "every") {
     return Array.from({ length: pageCount }, (_, index) => String(index + 1)).join("; ");
   }
   if (state.splitMode === "chunk") {
-    const size = Number.parseInt(document.querySelector("#chunk-size").value, 10);
+    const size = Number.parseInt($("#chunk-size").value, 10);
     if (!Number.isInteger(size) || size < 1) throw new Error("Sayfa adedi 1 veya daha büyük olmalı.");
     const groups = [];
     for (let start = 1; start <= pageCount; start += size) {
@@ -422,7 +498,7 @@ function getSplitGroups(validate = false) {
     return groups.join("; ");
   }
   if (state.splitMode === "after") {
-    const raw = document.querySelector("#split-after").value.trim();
+    const raw = $("#split-after").value.trim();
     if (!raw) throw new Error("En az bir kesim noktası yaz.");
     if (!/^\s*\d+\s*(,\s*\d+\s*)*$/.test(raw)) throw new Error("Kesim noktalarını 3, 7, 12 biçiminde yaz.");
     const points = [...new Set(raw.split(",").map(Number))].sort((a, b) => a - b);
@@ -438,73 +514,68 @@ function getSplitGroups(validate = false) {
     groups.push(start === pageCount ? String(start) : `${start}-${pageCount}`);
     return groups.join("; ");
   }
-  const custom = document.querySelector("#custom-groups").value.trim();
-  if (!custom) throw new Error("En az bir özel sayfa grubu yaz.");
+  const custom = $("#custom-groups").value.trim();
+  if (!custom) throw new Error("En az bir sayfa grubu yaz.");
   return custom;
 }
 
 function updateSplitPreview() {
   if (currentTool !== "split") return;
+  splitChips.replaceChildren();
   const entry = state.files[0];
-  const metadata = entry ? state.metadata.get(entry.id) : null;
+  const meta = entry ? state.metadata.get(entry.id) : null;
   if (!entry) {
     splitPreview.textContent = "Bir PDF seçtiğinde plan burada görünecek.";
     return;
   }
-  if (metadata?.status === "loading") {
-    splitPreview.textContent = "Belgenin sayfa sayısı okunuyor…";
+  if (meta?.status === "loading") {
+    splitPreview.textContent = "Belge okunuyor…";
     return;
   }
-  if (metadata?.status === "error") {
-    splitPreview.textContent = "Belge okunamadığı için çıktı planı oluşturulamadı.";
+  if (meta?.status === "error") {
+    splitPreview.textContent = "Belge okunamadığı için plan oluşturulamadı.";
     return;
   }
   try {
     const groups = getSplitGroups();
     if (!groups) return;
     const pieces = groups.split(";").map((part) => part.trim()).filter(Boolean);
-    splitPreview.textContent = `${metadata.pages} sayfalık belge → ${pieces.length} ayrı PDF · ${pieces.join("  |  ")}`;
+    splitPreview.textContent = `${meta.pages} sayfalık belge → ${pieces.length} ayrı PDF`;
+    pieces.slice(0, 60).forEach((piece, index) => splitChips.append(el("span", "plan-chip", `${index + 1}: ${piece}`)));
+    if (pieces.length > 60) splitChips.append(el("span", "plan-chip", `+${pieces.length - 60}`));
   } catch (error) {
     splitPreview.textContent = error.message;
   }
 }
 
+/* ───────────── Organize ───────────── */
 function renderSourceLibrary() {
   if (currentTool !== "organize") return;
   sourceLibrary.replaceChildren();
   if (!state.files.length) {
-    const empty = document.createElement("div");
-    empty.className = "source-loading";
-    empty.textContent = "Kaynak sayfaları görmek için en az bir PDF ekle.";
-    sourceLibrary.append(empty);
+    sourceLibrary.append(el("div", "empty-state", "Kaynak sayfaları görmek için en az bir PDF ekle."));
     return;
   }
   state.files.forEach((entry, fileIndex) => {
-    const metadata = state.metadata.get(entry.id);
-    const documentCard = document.createElement("article");
-    documentCard.className = "source-document";
-    documentCard.style.setProperty("--source-color", sourceColors[fileIndex % sourceColors.length]);
+    const meta = state.metadata.get(entry.id);
+    const color = sourceColors[fileIndex % sourceColors.length];
+    const doc = el("article", "source-doc");
+    doc.style.setProperty("--source-color", color);
 
-    const head = document.createElement("header");
-    head.className = "source-document-head";
-    const dot = document.createElement("span");
-    dot.className = "source-color";
-    const name = document.createElement("strong");
-    name.textContent = `${fileIndex + 1}. ${entry.file.name}`;
-    const detail = document.createElement("small");
-    detail.textContent = metadata?.status === "ready" ? `${metadata.pages} sayfa` : metadata?.status === "error" ? "okunamadı" : "okunuyor…";
-    head.append(dot, name, detail);
-    if (metadata?.status === "ready") {
-      const addAll = document.createElement("button");
+    const head = el("header", "source-doc-head");
+    const name = el("strong", "", `${fileIndex + 1}. ${entry.file.name}`);
+    name.title = entry.file.name;
+    const detail = el("small", "", meta?.status === "ready" ? `${meta.pages} sayfa` : meta?.status === "error" ? "okunamadı" : "okunuyor…");
+    head.append(el("span", "source-dot"), name, detail);
+    if (meta?.status === "ready") {
+      const addAll = el("button", "ghost-button");
       addAll.type = "button";
-      addAll.className = "add-all";
-      addAll.textContent = "TÜMÜNÜ EKLE +";
+      addAll.append(icon("plus"), "Tümünü ekle");
       addAll.addEventListener("click", () => {
-        const pages = Array.from({ length: metadata.pages }, (_, page) => ({ fileId: entry.id, page: page + 1 }));
-        if (state.replaceIndex !== null && pages.length) {
-          state.outputPages.splice(state.replaceIndex, 1, pages[0]);
+        const pages = Array.from({ length: meta.pages }, (_, page) => ({ fileId: entry.id, page: page + 1 }));
+        if (state.replaceIndex !== null) {
+          state.outputPages.splice(state.replaceIndex, 1, ...pages);
           cancelReplace();
-          state.outputPages.push(...pages.slice(1));
         } else {
           state.outputPages.push(...pages);
         }
@@ -513,28 +584,30 @@ function renderSourceLibrary() {
       });
       head.append(addAll);
     }
-    documentCard.append(head);
+    doc.append(head);
 
-    if (metadata?.status === "ready") {
-      const pages = document.createElement("div");
-      pages.className = "source-pages";
-      for (let page = 1; page <= metadata.pages; page += 1) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "source-page";
-        button.textContent = page;
-        button.title = `${entry.file.name} — sayfa ${page}`;
-        button.addEventListener("click", () => addSourcePage(entry.id, page));
-        pages.append(button);
+    if (meta?.status === "ready") {
+      const grid = el("div", "page-grid");
+      for (let page = 1; page <= meta.pages; page += 1) {
+        const tile = el("button", "page-tile source-page");
+        tile.type = "button";
+        tile.title = `${entry.file.name} — sayfa ${page} (eklemek için tıkla)`;
+        const badge = el("span", "add-badge");
+        badge.append(icon(state.replaceIndex !== null ? "swap" : "plus"));
+        tile.append(thumbnail(entry.id, page, 92), el("small", "", `Sayfa ${page}`), badge);
+        tile.addEventListener("click", () => {
+          addSourcePage(entry.id, page);
+          tile.classList.remove("flash");
+          void tile.offsetWidth;
+          tile.classList.add("flash");
+        });
+        grid.append(tile);
       }
-      documentCard.append(pages);
+      doc.append(grid);
     } else {
-      const loading = document.createElement("div");
-      loading.className = "source-loading";
-      loading.textContent = metadata?.status === "error" ? metadata.error : "Sayfalar hazırlanıyor…";
-      documentCard.append(loading);
+      doc.append(el("div", "empty-state", meta?.status === "error" ? meta.error : "Sayfalar hazırlanıyor…"));
     }
-    sourceLibrary.append(documentCard);
+    sourceLibrary.append(doc);
   });
 }
 
@@ -543,6 +616,7 @@ function addSourcePage(fileId, page) {
   if (state.replaceIndex !== null) {
     state.outputPages.splice(state.replaceIndex, 1, sourcePage);
     cancelReplace();
+    renderSourceLibrary();
   } else {
     state.outputPages.push(sourcePage);
   }
@@ -553,66 +627,54 @@ function addSourcePage(fileId, page) {
 function renderSequence() {
   if (currentTool !== "organize") return;
   pageSequence.replaceChildren();
-  pageSequence.classList.toggle("empty", state.outputPages.length === 0);
   replaceNotice.hidden = state.replaceIndex === null;
+  $("#sequence-count").textContent = state.outputPages.length ? `${state.outputPages.length} sayfa` : "";
   if (!state.outputPages.length) {
-    const empty = document.createElement("p");
-    empty.className = "empty-sequence";
-    empty.textContent = "Çıktı akışı boş. Yukarıdaki kaynaklardan sayfa ekle; eklediğin sayfalar burada görünür.";
-    pageSequence.append(empty);
+    pageSequence.append(el("p", "empty-state", "Yeni PDF boş. Yukarıdaki kaynaklardan sayfa ekle."));
     return;
   }
   state.outputPages.forEach((sourcePage, index) => {
     const fileIndex = state.files.findIndex((entry) => entry.id === sourcePage.fileId);
     const entry = state.files[fileIndex];
     if (!entry) return;
-    const card = document.createElement("article");
-    card.className = "page-card";
+    const card = el("article", "page-tile page-card");
     if (state.replaceIndex === index) card.classList.add("selected-replace");
     card.draggable = true;
     card.style.setProperty("--source-color", sourceColors[fileIndex % sourceColors.length]);
+    card.title = `${entry.file.name} — sayfa ${sourcePage.page}`;
 
-    const position = document.createElement("span");
-    position.className = "page-position";
-    position.textContent = String(index + 1).padStart(2, "0");
-    const number = document.createElement("strong");
-    number.className = "page-number";
-    number.textContent = sourcePage.page;
-    const source = document.createElement("span");
-    source.className = "page-source";
-    source.textContent = `${fileIndex + 1}. PDF · S.${sourcePage.page}`;
-    source.title = entry.file.name;
-
-    const actions = document.createElement("span");
-    actions.className = "page-actions";
+    const preview = thumbnail(entry.id, sourcePage.page, 92);
+    const actions = el("span", "page-actions");
     actions.append(
-      pageActionButton("⧉", "Sayfayı çoğalt", "duplicate", () => {
+      pageAction("copy", "Çoğalt", () => {
         state.outputPages.splice(index + 1, 0, { ...sourcePage });
         renderSequence();
         updateSubmitState();
       }),
-      pageActionButton("⇄", "Başka sayfayla değiştir", "replace", () => {
-        state.replaceIndex = index;
+      pageAction("swap", "Başka sayfayla değiştir", () => {
+        state.replaceIndex = state.replaceIndex === index ? null : index;
+        renderSourceLibrary();
         renderSequence();
-        sourceLibrary.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (state.replaceIndex !== null) sourceLibrary.scrollIntoView({ behavior: "smooth", block: "start" });
       }),
-      pageActionButton("×", "Sayfayı çıkar", "remove", () => {
+      pageAction("x", "Çıkar", () => {
         state.outputPages.splice(index, 1);
         cancelReplace();
         renderSequence();
         updateSubmitState();
       }),
     );
-    card.append(position, number, source, actions);
+    card.append(preview, el("span", "pos", String(index + 1)), actions, el("small", "", `${fileIndex + 1}. PDF · s.${sourcePage.page}`));
 
     card.addEventListener("dragstart", (event) => {
       draggedPageIndex = index;
       card.classList.add("dragging-page");
       event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", String(index));
     });
     card.addEventListener("dragend", () => {
       draggedPageIndex = null;
-      document.querySelectorAll(".page-card").forEach((item) => item.classList.remove("dragging-page", "drag-over"));
+      pageSequence.querySelectorAll(".page-card").forEach((item) => item.classList.remove("dragging-page", "drag-over"));
     });
     card.addEventListener("dragover", (event) => {
       if (draggedPageIndex === null) return;
@@ -623,130 +685,226 @@ function renderSequence() {
     card.addEventListener("drop", (event) => {
       if (draggedPageIndex === null) return;
       event.preventDefault();
+      event.stopPropagation();
       reorderPage(draggedPageIndex, index);
     });
     pageSequence.append(card);
   });
 }
 
-function pageActionButton(text, label, action, handler) {
-  const button = document.createElement("button");
+function pageAction(name, label, handler) {
+  const button = el("button");
   button.type = "button";
-  button.textContent = text;
   button.title = label;
   button.setAttribute("aria-label", label);
-  button.dataset.pageAction = action;
-  button.addEventListener("click", handler);
+  button.append(icon(name));
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    handler();
+  });
   return button;
 }
 
-function reorderPage(sourceIndex, targetIndex) {
-  if (sourceIndex === targetIndex) return;
-  const [page] = state.outputPages.splice(sourceIndex, 1);
-  state.outputPages.splice(targetIndex, 0, page);
+function reorderPage(from, to) {
+  if (from === to) return;
+  const [page] = state.outputPages.splice(from, 1);
+  state.outputPages.splice(to, 0, page);
   cancelReplace();
   renderSequence();
 }
 
 function cancelReplace() {
+  const wasReplacing = state.replaceIndex !== null;
   state.replaceIndex = null;
   replaceNotice.hidden = true;
+  if (wasReplacing) renderSourceLibrary();
 }
 
+$("#clear-pages").addEventListener("click", () => {
+  state.outputPages = [];
+  cancelReplace();
+  renderSequence();
+  updateSubmitState();
+});
+$("#reverse-pages").addEventListener("click", () => {
+  state.outputPages.reverse();
+  cancelReplace();
+  renderSequence();
+});
+$("#cancel-replace").addEventListener("click", () => {
+  cancelReplace();
+  renderSequence();
+});
+
+/* ───────────── Option cards ───────────── */
+function bindChoice(attribute, key) {
+  document.querySelectorAll(`[data-${attribute}]`).forEach((button) => {
+    button.addEventListener("click", () => {
+      state[key] = button.dataset[attribute.replace(/-([a-z])/g, (_, c) => c.toUpperCase())];
+      document.querySelectorAll(`[data-${attribute}]`).forEach((other) => {
+        const active = other === button;
+        other.classList.toggle("active", active);
+        other.setAttribute("aria-pressed", String(active));
+      });
+    });
+  });
+}
+bindChoice("conversion-mode", "conversionMode");
+bindChoice("compression-level", "compressionLevel");
+
+/* ───────────── Summary & submit ───────────── */
 function updateSummary() {
   if (!state.files.length) {
     selectionSummary.textContent = "Henüz dosya yok";
     return;
   }
   const totalSize = state.files.reduce((sum, entry) => sum + entry.file.size, 0);
-  const knownPages = state.files.reduce((sum, entry) => sum + (state.metadata.get(entry.id)?.pages || 0), 0);
-  const pageText = knownPages ? ` · ${knownPages} sayfa` : "";
-  selectionSummary.textContent = `${state.files.length} dosya · ${formatBytes(totalSize)}${pageText}`;
+  const pages = state.files.reduce((sum, entry) => sum + (state.metadata.get(entry.id)?.pages || 0), 0);
+  selectionSummary.textContent = `${state.files.length} dosya · ${formatBytes(totalSize)}${pages ? ` · ${pages} sayfa` : ""}`;
 }
 
 function updateSubmitState() {
   const config = configs[currentTool];
-  let enabled = state.files.length >= (config.minFiles || 1);
-  if (currentTool === "split") {
-    enabled = enabled && state.metadata.get(state.files[0]?.id)?.status === "ready";
-    try { if (enabled) getSplitGroups(); } catch { enabled = false; }
+  const allReady = state.files.every((entry) => state.metadata.get(entry.id)?.status === "ready");
+  let enabled = !busy && state.files.length >= (config.minFiles || 1) && allReady;
+  if (enabled && currentTool === "split") {
+    try { getSplitGroups(); } catch { enabled = false; }
   }
-  if (currentTool === "organize") {
-    enabled = enabled && state.outputPages.length > 0 && state.files.every((entry) => state.metadata.get(entry.id)?.status === "ready");
-  }
+  if (enabled && currentTool === "organize") enabled = state.outputPages.length > 0;
   submit.disabled = !enabled;
+}
+
+function buildRequest() {
+  const data = new FormData();
+  if (currentTool === "merge" || currentTool === "organize") {
+    state.files.forEach((entry) => data.append("files", entry.file));
+  } else {
+    data.append("file", state.files[0].file);
+  }
+  if (currentTool === "split") data.append("groups", getSplitGroups(true));
+  if (currentTool === "word") data.append("mode", state.conversionMode);
+  if (currentTool === "compress") data.append("level", state.compressionLevel);
+  if (currentTool === "organize") {
+    const composition = state.outputPages.map((page) => {
+      const index = state.files.findIndex((entry) => entry.id === page.fileId);
+      if (index < 0) throw new Error("Akıştaki bir kaynak dosya artık mevcut değil.");
+      return `${index + 1}:${page.page}`;
+    });
+    data.append("pages", composition.join("; "));
+  }
+  return data;
+}
+
+function filenameFrom(response) {
+  const disposition = response.headers.get("content-disposition") || "";
+  const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  if (encoded) {
+    try { return decodeURIComponent(encoded); } catch { /* fall through */ }
+  }
+  return disposition.match(/filename="?([^";]+)"?/)?.[1] || "sonuc";
+}
+
+function setBusy(value) {
+  busy = value;
+  form.classList.toggle("busy", value);
+  form.setAttribute("aria-busy", String(value));
+  buttonLabel.textContent = value ? "İşleniyor…" : configs[currentTool].button;
+  toolButtons.forEach((button) => { button.disabled = value && !button.classList.contains("active"); });
+  updateSubmitState();
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const config = configs[currentTool];
-  if (submit.disabled) return;
-  const data = new FormData();
+  if (submit.disabled || busy) return;
+  let data;
   try {
-    if (currentTool === "merge" || currentTool === "organize") {
-      state.files.forEach((entry) => data.append("files", entry.file));
-    } else {
-      data.append("file", state.files[0].file);
-    }
-    if (currentTool === "split") data.append("groups", getSplitGroups(true));
-    if (currentTool === "word") {
-      data.append("mode", state.conversionMode);
-    }
-    if (currentTool === "compress") data.append("level", state.compressionLevel);
-    if (currentTool === "organize") {
-      const composition = state.outputPages.map((page) => {
-        const fileIndex = state.files.findIndex((entry) => entry.id === page.fileId);
-        if (fileIndex < 0) throw new Error("Çıktı akışındaki bir kaynak dosya artık mevcut değil.");
-        return `${fileIndex + 1}:${page.page}`;
-      }).join("; ");
-      data.append("pages", composition);
-    }
+    data = buildRequest();
   } catch (error) {
     showMessage(error.message);
     return;
   }
-
   hideMessage();
-  submit.disabled = true;
-  buttonLabel.textContent = "İŞLENİYOR…";
-  form.setAttribute("aria-busy", "true");
+  hideResult();
+  setBusy(true);
   try {
-    const response = await fetch(config.endpoint, { method: "POST", body: data });
+    const response = await fetch(configs[currentTool].endpoint, { method: "POST", body: data });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       throw new Error(body.detail || "Dosya işlenemedi.");
     }
-    const blob = await response.blob();
-    const disposition = response.headers.get("content-disposition") || "";
-    const filename = disposition.match(/filename="?([^";]+)"?/)?.[1] || "sonuc";
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const filename = filenameFrom(response);
+    const resultId = response.headers.get("x-result-id");
+    let detail = "";
     if (currentTool === "compress") {
       const saved = Number(response.headers.get("x-saved-percent") || 0);
-      const detail = saved > 0 ? `Dosya boyutu %${saved} küçüldü.` : "Belge zaten optimize edilmişti; boyut artışı önlendi.";
-      showMessage(`${detail} İndirme otomatik olarak başladı.`, true);
+      const before = Number(response.headers.get("x-original-size") || 0);
+      const after = Number(response.headers.get("x-output-size") || 0);
+      detail = saved > 0
+        ? `%${saved} küçüldü · ${formatBytes(before)} → ${formatBytes(after)}`
+        : "Belge zaten optimize edilmiş; boyut artışı önlendi.";
+    }
+    const api = desktopApi();
+    if (api && resultId) {
+      await response.arrayBuffer(); // drain; the desktop shell keeps its own copy
+      showResult({ filename, detail, resultId });
+      await saveDesktopResult(resultId, filename, detail);
     } else {
-      showMessage("Dosyan hazır. İndirme otomatik olarak başladı.", true);
+      const blob = await response.blob();
+      downloadBlob(blob, filename);
+      showResult({ filename, detail: [detail, "İndirme başladı."].filter(Boolean).join(" · ") });
     }
   } catch (error) {
     showMessage(error.message);
   } finally {
-    buttonLabel.textContent = config.button;
-    form.removeAttribute("aria-busy");
-    updateSubmitState();
+    setBusy(false);
   }
 });
 
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1048576) return `${Math.ceil(bytes / 1024)} KB`;
-  return `${(bytes / 1048576).toFixed(1)} MB`;
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = el("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function saveDesktopResult(resultId, filename, detail) {
+  const api = desktopApi();
+  if (!api) return;
+  const outcome = await api.save_result(resultId);
+  if (outcome?.saved) {
+    lastSaved = outcome.path;
+    showResult({ filename: outcome.name, detail: [detail, outcome.path].filter(Boolean).join(" · "), saved: true });
+  } else if (outcome?.error) {
+    showMessage(outcome.error);
+    showResult({ filename, detail: "Kaydedilmedi.", resultId });
+  } else {
+    showResult({ filename, detail: "Kaydetme iptal edildi. Hazır dosya bekliyor.", resultId });
+  }
+}
+
+/* ───────────── Result & messages ───────────── */
+function showResult({ filename, detail = "", resultId = null, saved = false }) {
+  $("#result-title").textContent = saved ? `${filename} kaydedildi` : `${filename} hazır`;
+  $("#result-detail").textContent = detail;
+  $("#result-detail").title = detail;
+  const save = $("#result-save");
+  save.hidden = !resultId;
+  save.onclick = resultId ? () => saveDesktopResult(resultId, filename, "") : null;
+  $("#result-reveal").hidden = !saved;
+  $("#result-open").hidden = !saved;
+  resultBox.hidden = false;
+  resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+$("#result-reveal").addEventListener("click", () => lastSaved && desktopApi()?.reveal(lastSaved));
+$("#result-open").addEventListener("click", () => lastSaved && desktopApi()?.open(lastSaved));
+
+function hideResult() {
+  resultBox.hidden = true;
 }
 
 function showMessage(text, success = false) {
@@ -760,4 +918,69 @@ function hideMessage() {
   message.classList.remove("success");
 }
 
+/* ───────────── Theme ───────────── */
+function applyTheme(choice) {
+  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
+  else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.setAttribute("aria-checked", String(button.dataset.themeChoice === (choice || "system")));
+  });
+}
+document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const choice = button.dataset.themeChoice;
+    try {
+      if (choice === "system") localStorage.removeItem("whp-theme");
+      else localStorage.setItem("whp-theme", choice);
+    } catch { /* storage unavailable */ }
+    applyTheme(choice);
+  });
+});
+try { applyTheme(localStorage.getItem("whp-theme") || "system"); } catch { applyTheme("system"); }
+
+/* ───────────── Keyboard shortcuts ───────────── */
+const modLabel = isMac ? "⌘" : "Ctrl";
+["#mod-key", "#mod-key-2"].forEach((selector) => { $(selector).textContent = modLabel; });
+
+document.addEventListener("keydown", (event) => {
+  const mod = isMac ? event.metaKey : event.ctrlKey;
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "") && document.activeElement.type !== "file";
+  if (mod && event.key.toLowerCase() === "o") {
+    event.preventDefault();
+    if (!busy) fileInput.click();
+  } else if (mod && event.key === "Enter") {
+    event.preventDefault();
+    form.requestSubmit();
+  } else if (mod && /^[1-6]$/.test(event.key)) {
+    event.preventDefault();
+    selectTool(toolButtons[Number(event.key) - 1].dataset.tool);
+  } else if (event.key === "Escape" && state.replaceIndex !== null) {
+    cancelReplace();
+    renderSequence();
+  } else if (!typing && !mod && !event.altKey && /^[1-6]$/.test(event.key) && document.activeElement?.closest?.(".tools")) {
+    selectTool(toolButtons[Number(event.key) - 1].dataset.tool);
+  }
+});
+
+/* ───────────── Boot ───────────── */
+fetch("/api/health")
+  .then((response) => response.json())
+  .then((body) => { $("#app-version").textContent = `Sürüm ${body.version}`; })
+  .catch(() => {});
+
+// PDFs passed on the command line / "Open with…" are loaded automatically.
+async function loadStartupFiles() {
+  try {
+    const list = await (await fetch("/api/startup-files")).json();
+    if (!list.length) return;
+    const files = await Promise.all(list.map(async ({ index, name }) => {
+      const blob = await (await fetch(`/api/startup-files/${index}`)).blob();
+      return new File([blob], name, { type: "application/pdf", lastModified: Date.now() });
+    }));
+    if (files.length === 1) selectTool("organize");
+    addFiles(files);
+  } catch { /* nothing to preload */ }
+}
+
 renderAll();
+loadStartupFiles();

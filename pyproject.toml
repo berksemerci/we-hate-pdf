@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "we-hate-pdf"
-version = "0.2.0"
-description = "Yerel, ücretsiz ve açık kaynaklı PDF araç kutusu"
+dynamic = ["version"]
+description = "Yerel, ücretsiz ve açık kaynaklı masaüstü PDF araç kutusu"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -19,8 +19,30 @@ dependencies = [
   "pypdfium2>=4.30,<6",
   "python-docx>=1.1,<2",
   "python-multipart>=0.0.18,<1",
+  "pywebview>=5.3",
+  # Linux desktop window uses Qt WebEngine (LGPL PySide6); Windows/macOS use the OS webview.
+  "pywebview[pyside6]>=5.3; sys_platform == 'linux'",
   "uvicorn[standard]>=0.34,<1",
 ]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: MacOS X",
+  "Environment :: Win32 (MS Windows)",
+  "Environment :: X11 Applications :: Qt",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Turkish",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business",
+]
+
+[project.urls]
+Homepage = "https://github.com/berksemerci/we-hate-pdf"
+Issues = "https://github.com/berksemerci/we-hate-pdf/issues"
+Releases = "https://github.com/berksemerci/we-hate-pdf/releases"
 
 [project.optional-dependencies]
 dev = [
@@ -35,6 +57,12 @@ build = [
 [project.scripts]
 we-hate-pdf = "we_hate_pdf.__main__:main"
 
+[project.gui-scripts]
+we-hate-pdf-gui = "we_hate_pdf.__main__:main"
+
+[tool.hatch.version]
+path = "src/we_hate_pdf/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/we_hate_pdf"]
 
@@ -45,3 +73,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]  # FastAPI's File()/Form() defaults are idiomatic

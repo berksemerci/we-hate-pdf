@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -88,16 +89,20 @@ def compose_pdfs(documents: list[bytes], composition: str) -> bytes:
     return _write(writer)
 
 
-def split_pdf(document: bytes, groups_expression: str) -> bytes:
+def split_pdf(document: bytes, groups_expression: str, stem: str = "") -> bytes:
     reader = _reader(document)
     groups = parse_split_groups(groups_expression, len(reader.pages))
+    prefix = f"{stem}-" if stem else ""
+    digits = max(2, len(str(len(groups))))
     archive = BytesIO()
     with ZipFile(archive, "w", compression=ZIP_DEFLATED) as zip_file:
         for group_number, indexes in enumerate(groups, start=1):
             writer = PdfWriter()
             for index in indexes:
                 writer.add_page(reader.pages[index])
-            zip_file.writestr(f"bolum-{group_number}.pdf", _write(writer))
+            zip_file.writestr(
+                f"{prefix}bolum-{group_number:0{digits}d}.pdf", _write(writer)
+            )
     return archive.getvalue()
 
 
@@ -122,10 +127,8 @@ def compress_pdf(document: bytes, level: str = "balanced") -> bytes:
     try:
         writer = PdfWriter(clone_from=BytesIO(document))
         for page in writer.pages:
-            try:
+            with contextlib.suppress(Exception):
                 page.compress_content_streams()
-            except Exception:
-                pass
             for image_file in list(page.images):
                 try:
                     image = image_file.image.copy()

@@ -1,7 +1,8 @@
-name: Build desktop executables
+name: Build & release desktop apps
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches:
       - main
@@ -9,104 +10,164 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --extra dev
+      - name: Lint
+        run: uv run ruff check src tests scripts
+      - name: Test
+        run: uv run pytest
+      - name: JavaScript syntax
+        if: runner.os == 'Linux'
+        run: node --check src/we_hate_pdf/static/app.js
+
   build:
     name: Build ${{ matrix.label }}
+    needs: test
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
-            label: Linux x86_64
-            source: dist/we-hate-pdf
-            target: dist/we-hate-pdf-linux-x86_64
-            asset: dist/we-hate-pdf-linux-x86_64.tar.gz
-            artifact: we-hate-pdf-linux-x86_64
           - os: windows-latest
-            label: Windows x86_64
-            source: dist/we-hate-pdf.exe
-            target: dist/we-hate-pdf-windows-x86_64.exe
-            asset: dist/we-hate-pdf-windows-x86_64.exe
-            artifact: we-hate-pdf-windows-x86_64
+            label: Windows x64
           - os: macos-14
             label: macOS Apple Silicon
-            source: dist/we-hate-pdf
-            target: dist/we-hate-pdf-macos-arm64
-            asset: dist/we-hate-pdf-macos-arm64.tar.gz
-            artifact: we-hate-pdf-macos-arm64
           - os: macos-15-intel
             label: macOS Intel
-            source: dist/we-hate-pdf
-            target: dist/we-hate-pdf-macos-x86_64
-            asset: dist/we-hate-pdf-macos-x86_64.tar.gz
-            artifact: we-hate-pdf-macos-x86_64
-
+          - os: ubuntu-22.04
+            label: Linux x86_64
     runs-on: ${{ matrix.os }}
-
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+          python-version: "3.12"
 
-      - name: Install build dependencies
-        run: uv sync --extra build --extra dev
+      - name: Install Linux system libraries (Qt WebEngine, AppImage)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libfuse2 libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libnss3 \
+            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2 xvfb
 
-      - name: Run tests
-        run: uv run pytest
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
 
-      - name: Generate application icons
-        run: uv run python scripts/generate_app_icons.py
+      - name: Install dependencies
+        run: uv sync --extra build
 
-      - name: Build single-file executable
-        run: uv run pyinstaller --noconfirm --clean we-hate-pdf.spec
+      - name: Import macOS signing certificate
+        if: runner.os == 'macOS' && env.MACOS_CERTIFICATE != ''
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          echo "$MACOS_CERTIFICATE" | base64 --decode > certificate.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import certificate.p12 -k build.keychain -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci build.keychain
+          rm certificate.p12
 
-      - name: Add platform name
-        shell: bash
-        run: mv "${{ matrix.source }}" "${{ matrix.target }}"
+      - name: Build app and installer
+        env:
+          MACOS_CODESIGN_IDENTITY: ${{ secrets.MACOS_CODESIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: uv run python scripts/build.py
 
-      - name: Smoke test executable
-        shell: bash
-        run: "./${{ matrix.target }} --version"
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\We Hate PDF\We Hate PDF.exe" -ArgumentList "--version" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { exit 1 }
+          $s = Start-Process -FilePath "dist\We Hate PDF\We Hate PDF.exe" -ArgumentList "--no-browser","--port","8765" -PassThru
+          Start-Sleep -Seconds 8
+          $health = Invoke-RestMethod http://127.0.0.1:8765/api/health
+          Stop-Process -Id $s.Id
+          if ($health.status -ne "ok") { exit 1 }
 
-      - name: Preserve executable permissions in archive
-        if: runner.os != 'Windows'
-        shell: bash
-        run: tar -czf "${{ matrix.asset }}" -C dist "$(basename '${{ matrix.target }}')"
+      - name: Smoke test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          "dist/We Hate PDF.app/Contents/MacOS/We Hate PDF" --no-browser --port 8765 &
+          sleep 8
+          curl --fail http://127.0.0.1:8765/api/health
+          kill %1
 
-      - name: Upload executable
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          dist/we-hate-pdf/we-hate-pdf --no-browser --port 8765 &
+          sleep 8
+          curl --fail http://127.0.0.1:8765/api/health
+          kill %1
+          chmod +x dist/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 dist/*.AppImage --version
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.asset }}
+          name: we-hate-pdf-${{ runner.os }}-${{ runner.arch }}
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.tar.gz
 
   release:
-    name: Attach executables to release
+    name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: write
     steps:
-      - name: Download executables
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+      - name: Checksums
+        working-directory: release-assets
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: release-assets/*
