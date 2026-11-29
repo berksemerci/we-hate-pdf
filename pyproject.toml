@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "we-hate-pdf"
 dynamic = ["version"]
-description = "Yerel, ücretsiz ve açık kaynaklı masaüstü PDF araç kutusu"
+description = "Free, open-source and fully offline desktop PDF toolbox: merge, split, organize, compress, OCR and convert PDFs."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -34,6 +34,7 @@ classifiers = [
   "Environment :: X11 Applications :: Qt",
   "Intended Audience :: End Users/Desktop",
   "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
   "Natural Language :: Turkish",
   "Operating System :: MacOS",
   "Operating System :: Microsoft :: Windows",

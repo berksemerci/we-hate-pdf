@@ -1,99 +1,98 @@
 <div align="center">
-  <img src="src/we_hate_pdf/static/favicon.svg" width="96" height="96" alt="We Hate PDF uygulama simgesi" />
+  <img src="src/we_hate_pdf/static/favicon.svg" width="96" height="96" alt="We Hate PDF app icon" />
 
   <h1>We Hate PDF</h1>
-  <p><strong>PDF işi uzamasın.</strong></p>
+  <p><strong>PDF chores, done fast.</strong></p>
   <p>
-    PDF dosyalarını cihazınızdan çıkarmadan birleştirin, bölün, sayfalarını düzenleyin,
-    sıkıştırın ve Word/Excel'e dönüştürün. Windows, macOS ve Linux için yerel masaüstü uygulaması.
+    Merge, split, reorder, compress, stamp, OCR and convert PDFs to Word, Excel and images,
+    without your files ever leaving your computer. A native desktop app for Windows, macOS and Linux.
   </p>
 
   <p>
-    <a href="https://github.com/berksemerci/we-hate-pdf/releases/latest"><img src="https://img.shields.io/github/v/release/berksemerci/we-hate-pdf?style=flat-square&amp;color=ff513e" alt="Son sürüm" /></a>
-    <a href="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml"><img src="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml/badge.svg" alt="Derleme durumu" /></a>
+    <a href="https://github.com/berksemerci/we-hate-pdf/releases/latest"><img src="https://img.shields.io/github/v/release/berksemerci/we-hate-pdf?style=flat-square&amp;color=ff513e" alt="Latest release" /></a>
+    <a href="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml"><img src="https://github.com/berksemerci/we-hate-pdf/actions/workflows/build-executables.yml/badge.svg" alt="Build status" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-171714?style=flat-square" alt="Windows, macOS, Linux" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-171714?style=flat-square" alt="MIT Lisansı" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-171714?style=flat-square" alt="MIT License" /></a>
   </p>
 
-  <p><strong>Üyelik yok · Bulut yok · Telemetri yok · Tamamen çevrimdışı</strong></p>
+  <p><strong>No sign-up · No cloud · No telemetry · Works fully offline</strong></p>
 </div>
 
 ---
 
-## ✨ Özellikler
+## ✨ Features
 
-| Araç | Ne yapar |
+| Tool | What it does |
 |---|---|
-| **Birleştir** | Birden fazla PDF'i sürükle-bırak ile sıralayıp tek belgede toplar (en fazla 30 dosya). |
-| **Böl** | Her sayfayı ayırır, her N sayfada böler, seçilen sayfalardan sonra keser veya özel gruplar oluşturur. Sonuç ZIP olarak kaydedilir. |
-| **Sayfaları düzenle** | Sayfa küçük resimleriyle görsel düzenleyici: sil, **döndür**, çoğalt, yeniden sırala, başka sayfayla değiştir, farklı PDF'lerden araya sayfa ekle (en fazla 10 kaynak). |
-| **Sıkıştır** | Hafif / dengeli / güçlü seviyelerde görselleri yeniden örnekler; metin ve yapı korunur, boyut asla büyümez. |
-| **PDF → Word** | *Görünümü koru* (birebir sayfa görüntüsü) veya *Düzenlenebilir* (metin, tablo, görsel) DOCX üretir. |
-| **Numara & filigran** | Konum, biçim (`1`, `1 / 10`, `Sayfa 1`…), başlangıç numarası seçilebilen sayfa numaraları; renk, saydamlık, boyut ve açısı ayarlanabilen metin filigranı. Türkçe karakter desteği. |
-| **Belge bilgileri** | Başlık, yazar, konu, anahtar kelime ve oluşturan uygulama bilgisini düzenler. |
-| **PDF → Excel** | Algılanan tabloları ayrı, biçimlendirilmiş çalışma sayfalarına aktarır. |
-| **PDF → Görsel** | Sayfaları 72/150/300 DPI PNG veya JPG olarak dışa aktarır; çok sayfa ZIP olarak kaydedilir. |
-| **Görsel → PDF** | JPG, PNG, WebP, TIFF… görselleri sıralayıp tek PDF yapar; görsele uygun, A4 veya Letter sayfa, yön ve kenar boşluğu seçimi. JPEG'ler yeniden sıkıştırılmadan gömülür. |
-| **Metin tanıma (OCR)** | Taranmış PDF'lere görünmez bir metin katmanı ekler; belge aranabilir ve metni kopyalanabilir olur, görünüm değişmez. Gömülü Tesseract OCR motoruyla çalışır (Türkçe + İngilizce). |
+| **Merge** | Combine several PDFs into one, ordered by drag and drop (up to 30 files). |
+| **Split** | Split every page, every N pages, after chosen pages, or into custom groups. Results are saved as a ZIP. |
+| **Organize pages** | Visual editor with page thumbnails: delete, **rotate**, duplicate, reorder, replace pages, and insert pages from other PDFs (up to 10 sources). |
+| **Compress** | Resample images at light / balanced / strong levels. Text and structure are kept, and the file never gets bigger. |
+| **Page numbers & watermark** | Page numbers with a choice of position, format (`1`, `1 / 10`, `Page 1`…) and start number; a text watermark with adjustable colour, opacity, size and angle. Full Unicode support. |
+| **Document info** | Edit title, author, subject, keywords and creator. |
+| **PDF → Word** | Produce a DOCX that either *keeps the layout* (exact page images) or contains *editable* text, tables and images. |
+| **PDF → Excel** | Extract detected tables into separate, formatted worksheets. |
+| **PDF → Images** | Export pages as PNG or JPG at 72/150/300 DPI; multiple pages are saved as a ZIP. |
+| **Images → PDF** | Turn JPG, PNG, WebP, TIFF… images into one ordered PDF with fit-to-image, A4 or Letter pages, orientation and margins. JPEGs are embedded without recompression. |
+| **Text recognition (OCR)** | Add an invisible text layer to scanned PDFs so they can be searched and copied; the look doesn't change. Uses the built-in Tesseract OCR engine (English + Turkish). |
 
-**Masaüstü deneyimi**
+**Desktop experience**
 
-- İşletim sisteminin kendi web motoruyla çalışan yerel pencere (Windows: WebView2, macOS: WebKit, Linux: Qt WebEngine)
-- Sonuçlar yerel **Farklı Kaydet** penceresiyle kaydedilir; ardından *Klasörde göster* / *Aç*
-- Sayfa küçük resimleri, açık / koyu / sistem teması, pencerenin herhangi bir yerine dosya bırakma
-- Akıllı çıktı adları: `Rapor.pdf` → `Rapor-birlestirilmis.pdf`, `Rapor.docx` …
-- "Birlikte aç" desteği: `we-hate-pdf dosya.pdf` komutu veya Linux masaüstü kısayolu dosyaları doğrudan yükler
-- **Türkçe ve İngilizce arayüz** (kenar çubuğundan TR/EN); hata mesajları ve çıktı dosya adları da seçili dile uyar
-- **Güncelleme bildirimi:** yeni sürüm yayımlandığında kenar çubuğunda indirme bağlantısı görünür
+- Native window built on the operating system's web engine (Windows: WebView2, macOS: WebKit, Linux: Qt WebEngine)
+- Results are saved through the system **Save As** dialog, followed by *Show in folder* / *Open*
+- Page thumbnails, light / dark / system theme, drop files anywhere in the window
+- Smart output names: `Report.pdf` → `Report-merged.pdf`, `Report.docx` …
+- "Open with" support: `we-hate-pdf file.pdf` or the Linux desktop entry loads files straight away
+- **English and Turkish interface** (TR/EN switch in the sidebar); error messages and output file names follow the selected language
+- **Update notifications:** when a new version is released, a download link appears in the sidebar
 
-**Klavye kısayolları**
+**Keyboard shortcuts**
 
-| Kısayol | İşlev |
+| Shortcut | Action |
 |---|---|
-| `Ctrl/⌘ + O` | PDF seç |
-| `Ctrl/⌘ + Enter` | Seçili işlemi çalıştır |
-| `Ctrl/⌘ + 1…9` | Araçlar arasında geçiş |
-| `Esc` | Sayfa değiştirme modundan çık |
+| `Ctrl/⌘ + O` | Choose files |
+| `Ctrl/⌘ + Enter` | Run the selected tool |
+| `Ctrl/⌘ + 1…9` | Switch between tools |
+| `Esc` | Leave page-replace mode |
 
-**Gizlilik ve güvenlik**
+**Privacy and security**
 
-- Arka uç yalnızca `127.0.0.1` adresini dinler; ağdaki başka cihazlar erişemez
-- `Host` başlığı denetimiyle DNS-rebinding saldırılarına karşı koruma
-- Belgeler yalnızca bellekte tutulur, diske yazılmaz ve uygulama kapanınca silinir
-- Excel çıktısında formül enjeksiyonuna karşı güvenli hücreler
-- Harici font, CDN, analiz servisi veya telemetri yok
-- Tek ağ isteği isteğe bağlı güncelleme denetimidir: GitHub'dan yalnızca son sürüm numarası
-  okunur, hiçbir belge veya kişisel bilgi gönderilmez. Kenar çubuğundaki *Güncellemeleri denetle*
-  kutusuyla kapatılabilir.
+- The back end listens on `127.0.0.1` only; other devices on the network cannot reach it
+- `Host` header validation protects against DNS-rebinding attacks
+- Documents are kept in memory only, never written to disk, and are gone when the app closes
+- Excel output is protected against formula injection
+- No external fonts, CDNs, analytics or telemetry
+- The only network request is the optional update check: it reads the latest version number from
+  GitHub and sends no documents or personal data. Turn it off with *Check for updates* in the sidebar.
 
-## 📦 İndirme ve kurulum
+## 📦 Download and install
 
-Hazır paketler [GitHub Releases](https://github.com/berksemerci/we-hate-pdf/releases/latest) sayfasındadır.
-Hedef bilgisayarda Python gerekmez.
+Ready-to-use packages are on the [GitHub Releases](https://github.com/berksemerci/we-hate-pdf/releases/latest)
+page. Python is not required.
 
-| Platform | Dosya | Not |
+| Platform | File | Notes |
 |---|---|---|
-| 🪟 Windows 10/11 (x64) | `WeHatePDF-<sürüm>-windows-x64-setup.exe` | Kurulum sihirbazı; yönetici izni gerekmez |
-| 🪟 Windows (taşınabilir) | `WeHatePDF-<sürüm>-windows-x64-portable.zip` | Kurulum gerektirmez |
-| 🍎 macOS 11+ Apple Silicon | `WeHatePDF-<sürüm>-macos-arm64.dmg` | M1–M4 |
-| 🍎 macOS 11+ Intel | `WeHatePDF-<sürüm>-macos-x86_64.dmg` | Intel işlemcili Mac'ler |
-| 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.AppImage` | Çoğu dağıtımda doğrudan çalışır |
-| 🐧 Linux x86_64 | `WeHatePDF-<sürüm>-linux-x86_64.tar.gz` | Arşivden çalıştırma |
+| 🪟 Windows 10/11 (x64) | `WeHatePDF-<version>-windows-x64-setup.exe` | Installer; no admin rights needed |
+| 🪟 Windows (portable) | `WeHatePDF-<version>-windows-x64-portable.zip` | No installation |
+| 🍎 macOS 11+ Apple Silicon | `WeHatePDF-<version>-macos-arm64.dmg` | M1–M4 |
+| 🍎 macOS 11+ Intel | `WeHatePDF-<version>-macos-x86_64.dmg` | Intel Macs |
+| 🐧 Linux x86_64 | `WeHatePDF-<version>-linux-x86_64.AppImage` | Runs on most distributions |
+| 🐧 Linux x86_64 | `WeHatePDF-<version>-linux-x86_64.tar.gz` | Run from the extracted folder |
 
-Her sürümle birlikte `SHA256SUMS.txt` yayımlanır.
+Every release includes a `SHA256SUMS.txt` file.
 
 ### Windows
 
-Kurulum dosyasını çalıştırın. Paket imzalı değilse SmartScreen *"Windows bilgisayarınızı korudu"*
-uyarısı gösterebilir: **Ek bilgi → Yine de çalıştır**. Uygulama, Windows 10/11'de hazır gelen
-Microsoft Edge WebView2 bileşenini kullanır; eksikse kurulum sihirbazı indirme sayfasını önerir.
+Run the installer. While packages are unsigned, SmartScreen may show *"Windows protected your PC"*:
+choose **More info → Run anyway**. The app uses the Microsoft Edge WebView2 runtime that ships with
+Windows 10/11; if it is missing, the installer offers the download page.
 
-### Metin tanıma (OCR)
+### Text recognition (OCR)
 
-Tesseract OCR motoru ve Türkçe + İngilizce dil verisi **tüm paketlerin içinde** gelir
-(Windows, macOS, Linux); ayrıca bir şey kurmanız gerekmez.
+The Tesseract OCR engine and its English + Turkish language data are **included in every package**
+(Windows, macOS, Linux), so there is nothing extra to install.
 
-Yalnızca kaynak koddan çalıştırırken (`uv run we-hate-pdf`) sistemde Tesseract bulunmalıdır:
+Only when running from source (`uv run we-hate-pdf`) does Tesseract need to be installed on the system:
 
 ```bash
 winget install UB-Mannheim.TesseractOCR                   # Windows
@@ -101,12 +100,12 @@ brew install tesseract tesseract-lang                     # macOS
 sudo apt install tesseract-ocr tesseract-ocr-tur          # Ubuntu / Debian
 ```
 
-Farklı bir Tesseract kullanmak için `WHP_TESSERACT=/yol/tesseract` ortam değişkeni ayarlanabilir.
+To use a different Tesseract binary, set the `WHP_TESSERACT=/path/to/tesseract` environment variable.
 
 ### macOS
 
-`.dmg` dosyasını açın ve **We Hate PDF**'i *Applications* klasörüne sürükleyin. Notarize edilmemiş
-sürümlerde ilk açılışta uygulamaya sağ tıklayıp **Aç**'ı seçin veya:
+Open the `.dmg` and drag **We Hate PDF** into *Applications*. For builds that are not notarized,
+right-click the app and choose **Open** the first time, or run:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/We Hate PDF.app"
@@ -119,12 +118,12 @@ chmod +x WeHatePDF-*-linux-x86_64.AppImage
 ./WeHatePDF-*-linux-x86_64.AppImage
 ```
 
-AppImage, FUSE 2 gerektirir (Ubuntu 22.04+: `sudo apt install libfuse2`). FUSE yoksa
-`APPIMAGE_EXTRACT_AND_RUN=1` ortam değişkeniyle çalıştırabilirsiniz.
+AppImages need FUSE 2 (Ubuntu 22.04+: `sudo apt install libfuse2`). Without FUSE, run it with the
+`APPIMAGE_EXTRACT_AND_RUN=1` environment variable.
 
-## 🧰 Kaynak koddan çalıştırma
+## 🧰 Running from source
 
-Gereksinimler: Python **3.11+**, önerilen paket yöneticisi [`uv`](https://docs.astral.sh/uv/).
+Requirements: Python **3.11+**; the recommended package manager is [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/berksemerci/we-hate-pdf.git
@@ -133,7 +132,7 @@ uv sync --extra dev
 uv run we-hate-pdf
 ```
 
-`pip` ile:
+With `pip`:
 
 ```bash
 python -m venv .venv
@@ -142,190 +141,189 @@ python -m pip install -e ".[dev]"
 we-hate-pdf
 ```
 
-| Komut | Açıklama |
+| Command | Description |
 |---|---|
-| `we-hate-pdf` | Masaüstü penceresinde açar (webview yoksa tarayıcıya düşer) |
-| `we-hate-pdf a.pdf b.pdf` | Dosyaları açılışta yükler |
-| `we-hate-pdf --browser` | Varsayılan tarayıcıda açar |
-| `we-hate-pdf --no-browser` | Yalnızca yerel API'yi başlatır |
-| `we-hate-pdf --port 9000` | Başlangıç portunu seçer (doluysa sıradaki boş port) |
-| `we-hate-pdf --version` | Sürümü yazdırır |
+| `we-hate-pdf` | Opens the desktop window (falls back to the browser if no webview is available) |
+| `we-hate-pdf a.pdf b.pdf` | Loads files on start-up |
+| `we-hate-pdf --browser` | Opens in the default browser |
+| `we-hate-pdf --no-browser` | Starts the local API only |
+| `we-hate-pdf --port 9000` | Preferred port (the next free one is used if it is taken) |
+| `we-hate-pdf --version` | Prints the version |
 
-## 🛠️ Derleme ve paketleme
+## 🛠️ Building and packaging
 
-PyInstaller çapraz derleme yapmaz; her paket kendi işletim sisteminde üretilir. Tek komut,
-uygulamayı ve o platformun yükleyicisini oluşturur:
+PyInstaller does not cross-compile, so each package is built on its own operating system. One
+command builds the app and that platform's installer:
 
 ```bash
 uv sync --extra build
 uv run python scripts/build.py
 ```
 
-| Platform | Ek araç | Çıktı (`dist/`) |
+| Platform | Extra tools | Output (`dist/`) |
 |---|---|---|
-| Windows | [Inno Setup 6](https://jrsoftware.org/isdl.php) (yoksa yalnızca taşınabilir ZIP), Tesseract (`choco install tesseract`) | `*-setup.exe`, `*-portable.zip` |
-| macOS | Xcode komut satırı araçları, `brew install tesseract dylibbundler` | `*.dmg` |
-| Linux | `appimagetool` (otomatik indirilir), `libfuse2`, `apt install tesseract-ocr` | `*.AppImage`, `*.tar.gz` |
+| Windows | [Inno Setup 6](https://jrsoftware.org/isdl.php) (portable ZIP only without it), Tesseract (`choco install tesseract`) | `*-setup.exe`, `*-portable.zip` |
+| macOS | Xcode command line tools, `brew install tesseract dylibbundler` | `*.dmg` |
+| Linux | `appimagetool` (downloaded automatically), `libfuse2`, `apt install tesseract-ocr` | `*.AppImage`, `*.tar.gz` |
 
-Derleme betiği Tesseract'ı, yalnızca ihtiyaç duyduğu kütüphanelerle ve `eng`/`tur`/`osd` dil
-verisiyle pakete kopyalar ve kopyanın tek başına çalıştığını doğrular. OCR'sız derleme için
-`--no-tesseract` kullanılabilir.
+The build script copies Tesseract into the package together with only the libraries it needs and
+the `eng`/`tur`/`osd` language data, then checks that the copy runs on its own. Use
+`--no-tesseract` to build without OCR, and `--skip-package` to produce only the PyInstaller folder.
 
-`--skip-package` yalnızca PyInstaller klasörünü üretir.
+## 🚀 Releasing
 
-## 🚀 Sürüm yayımlama
-
-`.github/workflows/build-executables.yml` her push ve PR'da üç işletim sisteminde testleri
-çalıştırır; ardından Windows x64, macOS Apple Silicon, macOS Intel ve Linux x86_64 paketlerini
-derleyip smoke testinden geçirir. `v*` etiketi gönderildiğinde tüm paketler ve
-`SHA256SUMS.txt` otomatik olarak GitHub Release'e eklenir:
+`.github/workflows/build-executables.yml` runs the tests on three operating systems for every push
+and pull request, then builds and smoke-tests the Windows x64, macOS Apple Silicon, macOS Intel and
+Linux x86_64 packages. The smoke tests remove the system Tesseract to prove each package uses its
+own OCR engine. Pushing a `v*` tag publishes all packages and `SHA256SUMS.txt` as a GitHub Release:
 
 ```bash
-# src/we_hate_pdf/__init__.py içindeki __version__ değerini güncelleyin
-git tag v1.1.0
-git push origin v1.1.0
+# bump __version__ in src/we_hate_pdf/__init__.py first
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
-### Kod imzalama (isteğe bağlı)
+### Code signing (optional)
 
-İmzasız paketler çalışır ancak Windows SmartScreen ve macOS Gatekeeper ilk açılışta uyarı
-gösterir. İmzalama altyapısı hazırdır: sertifikaları depo **Settings → Secrets and variables →
-Actions** bölümüne eklediğiniz anda iş akışı paketleri otomatik imzalar. Secret yoksa macOS
-paketleri geçici (ad-hoc) imzayla, Windows paketleri imzasız üretilir.
+Unsigned packages work, but Windows SmartScreen and macOS Gatekeeper show a warning on first launch.
+Signing is already wired up: as soon as you add the certificates under **Settings → Secrets and
+variables → Actions**, the workflow signs the packages automatically. Without secrets, macOS packages
+are ad-hoc signed and Windows packages are unsigned.
 
-**Windows (Authenticode)** — bir kod imzalama sertifikası (OV/EV) gerekir:
+**Windows (Authenticode)** — requires a code-signing certificate (OV/EV):
 
-| Secret | İçerik |
+| Secret | Contents |
 |---|---|
-| `WINDOWS_CERTIFICATE` | Base64 kodlu `.pfx` sertifikası (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`) |
-| `WINDOWS_CERTIFICATE_PASSWORD` | `.pfx` parolası |
+| `WINDOWS_CERTIFICATE` | Base64-encoded `.pfx` (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`) |
+| `WINDOWS_CERTIFICATE_PASSWORD` | `.pfx` password |
 
-Uygulama `.exe`'si ve kurulum sihirbazı `signtool` ile SHA-256 olarak imzalanır ve zaman damgası
-eklenir. Yerelde aynı işlem için `WINDOWS_CERTIFICATE_PFX` (dosya yolu) ve
-`WINDOWS_CERTIFICATE_PASSWORD` ortam değişkenleriyle `scripts/build.py` çalıştırılabilir.
+The app `.exe` and the installer are signed with `signtool` (SHA-256, timestamped). To sign locally,
+run `scripts/build.py` with the `WINDOWS_CERTIFICATE_PFX` (file path) and
+`WINDOWS_CERTIFICATE_PASSWORD` environment variables.
 
-**macOS (Developer ID + notarizasyon)** — Apple Developer Program üyeliği gerekir:
+**macOS (Developer ID + notarization)** — requires an Apple Developer Program membership:
 
-| Secret | İçerik |
+| Secret | Contents |
 |---|---|
-| `MACOS_CERTIFICATE` | Base64 kodlu *Developer ID Application* `.p12` sertifikası |
-| `MACOS_CERTIFICATE_PASSWORD` | `.p12` parolası |
-| `MACOS_CODESIGN_IDENTITY` | Örn. `Developer ID Application: Ad Soyad (TEAMID)` |
-| `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Notarizasyon için Apple hesabı ve uygulamaya özel parola |
+| `MACOS_CERTIFICATE` | Base64-encoded *Developer ID Application* `.p12` certificate |
+| `MACOS_CERTIFICATE_PASSWORD` | `.p12` password |
+| `MACOS_CODESIGN_IDENTITY` | e.g. `Developer ID Application: Your Name (TEAMID)` |
+| `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Apple account and app-specific password for notarization |
 
+## 🔌 Local HTTP API
 
-## 🔌 Yerel HTTP API
+The interface talks to the same local API, which is reachable on `127.0.0.1` only. The OpenAPI
+schema is served at `/openapi.json`. Send `X-Lang: en` to get error messages and file names in
+English (Turkish is the default).
 
-Uygulama arayüzü aynı yerel API'yi kullanır; yalnızca `127.0.0.1` üzerinden erişilebilir.
-OpenAPI şeması `/openapi.json` adresindedir.
-
-| Yöntem | Adres | Form alanları | Açıklama |
+| Method | Path | Form fields | Description |
 |---|---|---|---|
-| `GET` | `/api/health` | — | Durum, sürüm ve mod bilgisi |
-| `POST` | `/api/documents` | `file` | Önizleme için belgeyi belleğe alır; kimlik ve sayfa sayısı döndürür |
-| `GET` | `/api/documents/{id}/pages/{n}/thumbnail?width=` | — | Sayfa küçük resmi (JPEG) |
-| `DELETE` | `/api/documents/{id}` | — | Önizleme belgesini bellekten siler |
-| `POST` | `/api/page-count` | `file` | Sayfa sayısı |
-| `POST` | `/api/merge` | `files` | PDF'leri gönderim sırasıyla birleştirir |
-| `POST` | `/api/split` | `file`, `groups` | `1-3; 4,6; 5` gruplarını ZIP içinde döndürür |
-| `POST` | `/api/organize` | `files`, `pages` | `1:1-3; 2:tümü; 1:7@90` sözdizimiyle yeni PDF (`@90/180/270` döndürür) |
+| `GET` | `/api/health` | — | Status, version and mode |
+| `POST` | `/api/documents` | `file` | Keeps a PDF in memory for previews; returns its id, page count and metadata |
+| `GET` | `/api/documents/{id}/pages/{n}/thumbnail?width=` | — | Page thumbnail (JPEG) |
+| `DELETE` | `/api/documents/{id}` | — | Drops a preview document from memory |
+| `POST` | `/api/page-count` | `file` | Page count |
+| `POST` | `/api/merge` | `files` | Merges PDFs in upload order |
+| `POST` | `/api/split` | `file`, `groups` | Returns groups such as `1-3; 4,6; 5` in a ZIP |
+| `POST` | `/api/organize` | `files`, `pages` | New PDF from `1:1-3; 2:all; 1:7@90` (`@90/180/270` rotates) |
 | `POST` | `/api/compress` | `file`, `level` | `light`, `balanced`, `strong` |
-| `POST` | `/api/convert/word` | `file`, `mode` | `fidelity` veya `editable` DOCX |
-| `POST` | `/api/convert/excel` | `file` | Tabloları XLSX'e aktarır |
-| `POST` | `/api/convert/images` | `file`, `format`, `dpi`, `pages` | Sayfaları PNG/JPG olarak (çok sayfada ZIP) döndürür |
-| `POST` | `/api/images-to-pdf` | `files`, `page_size`, `orientation`, `margin` | Görsellerden PDF |
-| `POST` | `/api/stamp` | `file`, `page_numbers`, `watermark`, … | Sayfa numarası ve filigran |
-| `POST` | `/api/metadata` | `file`, `title`, `author`, `subject`, `keywords`, `creator` | Belge bilgilerini yazar |
-| `POST` | `/api/ocr` | `file`, `languages`, `mode` | Aranabilir PDF (`tur+eng`, `skip-text`/`all`) |
-| `GET` | `/api/ocr/status` | — | Tesseract durumu ve yüklü diller |
-| `GET` | `/api/update-check` | — | GitHub'daki son sürümle karşılaştırma |
+| `POST` | `/api/stamp` | `file`, `page_numbers`, `watermark`, … | Page numbers and watermark |
+| `POST` | `/api/metadata` | `file`, `title`, `author`, `subject`, `keywords`, `creator` | Writes document info |
+| `POST` | `/api/convert/word` | `file`, `mode` | `fidelity` or `editable` DOCX |
+| `POST` | `/api/convert/excel` | `file` | Tables to XLSX |
+| `POST` | `/api/convert/images` | `file`, `format`, `dpi`, `pages` | Pages as PNG/JPG (ZIP for several pages) |
+| `POST` | `/api/images-to-pdf` | `files`, `page_size`, `orientation`, `margin` | PDF from images |
+| `POST` | `/api/ocr` | `file`, `languages`, `mode` | Searchable PDF (`tur+eng`, `skip-text`/`all`) |
+| `GET` | `/api/ocr/status` | — | Tesseract status and installed languages |
+| `GET` | `/api/update-check` | — | Compares with the latest GitHub release |
 
 ```bash
 we-hate-pdf --no-browser --port 8000 &
 curl -X POST http://127.0.0.1:8000/api/merge \
-  -F "files=@birinci.pdf" -F "files=@ikinci.pdf" -o birlestirilmis.pdf
+  -F "files=@first.pdf" -F "files=@second.pdf" -o merged.pdf
 ```
 
-## 🗃️ Proje yapısı
+## 🗃️ Project layout
 
 ```text
 we-hate-pdf/
-├── .github/workflows/build-executables.yml  # Test, 4 platform derlemesi, release
-├── assets/                                  # Uygulama simgeleri (ICO, ICNS, PNG)
+├── .github/workflows/build-executables.yml  # Tests, 4 platform builds, releases
+├── assets/                                  # App icons (ICO, ICNS, PNG)
 ├── packaging/
-│   ├── windows/installer.iss                # Inno Setup kurulum sihirbazı
-│   └── linux/                               # AppImage AppRun ve .desktop dosyası
+│   ├── windows/installer.iss                # Inno Setup installer
+│   └── linux/                               # AppImage AppRun and .desktop entry
 ├── scripts/
-│   ├── build.py                             # Platforma göre derleme + paketleme
-│   ├── launcher.py                          # PyInstaller giriş noktası
-│   └── generate_app_icons.py                # Simgeleri favicon tasarımından üretir
+│   ├── build.py                             # Per-platform build + packaging
+│   ├── launcher.py                          # PyInstaller entry point
+│   └── generate_app_icons.py                # Generates icons from the favicon design
 ├── src/we_hate_pdf/
-│   ├── static/                              # Arayüz (HTML, CSS, JS)
-│   ├── __main__.py                          # Komut satırı ve başlatma modları
-│   ├── desktop.py                           # Yerel pencere, kaydetme penceresi köprüsü
-│   ├── app.py                               # FastAPI uç noktaları
-│   ├── pdf_service.py                       # Birleştirme, bölme, düzenleme, sıkıştırma
-│   ├── conversion_service.py                # Word ve Excel dönüşümleri
-│   ├── preview.py                           # Sayfa küçük resimleri (PDFium)
-│   ├── tools_service.py                     # Numara, filigran, meta veri, görsel dönüşümleri
-│   ├── ocr.py                               # Tesseract ile aranabilir PDF
-│   ├── updates.py                           # GitHub sürüm denetimi
-│   ├── i18n.py                              # İngilizce hata mesajları
-│   ├── store.py                             # Bellek içi, boyut sınırlı geçici depo
-│   ├── ranges.py                            # Sayfa aralığı ayrıştırma
-│   └── errors.py                            # Kullanıcıya güvenli hata iletimi
+│   ├── static/                              # Interface (HTML, CSS, JS, translations)
+│   ├── __main__.py                          # Command line and start-up modes
+│   ├── desktop.py                           # Native window and save-dialog bridge
+│   ├── app.py                               # FastAPI endpoints
+│   ├── pdf_service.py                       # Merge, split, organize, compress
+│   ├── conversion_service.py                # Word and Excel conversion
+│   ├── tools_service.py                     # Numbers, watermark, metadata, image conversion
+│   ├── ocr.py                               # Searchable PDFs with Tesseract
+│   ├── preview.py                           # Page thumbnails (PDFium)
+│   ├── updates.py                           # GitHub release check
+│   ├── i18n.py                              # English API messages
+│   ├── fonts.py                             # Unicode font lookup for stamps
+│   ├── store.py                             # Size-limited in-memory store
+│   ├── ranges.py                            # Page range parsing
+│   └── errors.py                            # User-safe error type
 ├── tests/
 ├── pyproject.toml
-└── we-hate-pdf.spec                         # PyInstaller tarifi (Windows/macOS/Linux)
+└── we-hate-pdf.spec                         # PyInstaller recipe (Windows/macOS/Linux)
 ```
 
-## 🧪 Geliştirme
+## 🧪 Development
 
 ```bash
 uv sync --extra dev
-uv run pytest                      # testler
+uv run pytest                      # tests
 uv run ruff check src tests scripts
 node --check src/we_hate_pdf/static/app.js
-uv run we-hate-pdf --browser       # arayüzü tarayıcı geliştirici araçlarıyla incelemek için
+uv run we-hate-pdf --browser       # inspect the UI with browser dev tools
 ```
 
-| Katman | Teknoloji |
+| Layer | Technology |
 |---|---|
-| Masaüstü penceresi | pywebview (WebView2 / WebKit / Qt WebEngine) |
-| Yerel API | FastAPI, Uvicorn |
-| PDF okuma/yazma | pypdf, pdfplumber |
-| Sayfa görüntüleme | pypdfium2, Pillow |
-| Numara, filigran, görselden PDF | ReportLab |
-| Metin tanıma | Tesseract OCR (Apache 2.0, pakete gömülü) |
+| Desktop window | pywebview (WebView2 / WebKit / Qt WebEngine) |
+| Local API | FastAPI, Uvicorn |
+| PDF reading/writing | pypdf, pdfplumber |
+| Page rendering | pypdfium2, Pillow |
+| Numbers, watermark, images → PDF | ReportLab |
+| Text recognition | Tesseract OCR (Apache 2.0, bundled) |
 | Word / Excel | python-docx, openpyxl |
-| Paketleme | PyInstaller, Inno Setup, hdiutil, appimagetool |
+| Packaging | PyInstaller, Inno Setup, hdiutil, appimagetool |
 
-## ⚠️ Bilinen sınırlar
+## ⚠️ Known limitations
 
-- Taranmış PDF'lerde OCR yoktur; metin katmanı olmayan sayfalar Word'e görüntü olarak aktarılır.
-- Parola korumalı PDF'ler işlenmez.
-- Karmaşık sütunlar, vektör çizimler ve iç içe tablolar düzenlenebilir dönüşümde birebir korunmayabilir.
-- İmzasız paketler ilk açılışta işletim sistemi uyarısı gösterebilir.
+- Word and Excel conversion don't run OCR themselves: pages without a text layer become images.
+  Run **Text recognition (OCR)** first for scanned documents.
+- Password-protected PDFs are not supported yet.
+- Complex columns, vector drawings and nested tables may not be reproduced exactly in editable conversions.
+- Unsigned packages show an operating-system warning on first launch.
 
-## 🗺️ Yol haritası
+## 🗺️ Roadmap
 
-- [x] Yerel masaüstü penceresi ve kurulum paketleri
-- [x] Sayfa küçük resimleri ve görsel sayfa düzenleyici
-- [x] Koyu tema
-- [x] OCR ile taranmış belgeleri aranabilir yapma
-- [x] Sayfa döndürme, filigran ve sayfa numarası
-- [x] PDF ⇄ görsel dönüşümleri ve belge bilgisi düzenleme
-- [x] Güncelleme bildirimi
-- [x] İngilizce arayüz
-- [ ] Parola ekleme ve kaldırma
-- [x] Tüm paketlerde gömülü OCR motoru
+- [x] Native desktop window and installers
+- [x] Page thumbnails and visual page editor
+- [x] Dark theme
+- [x] OCR for scanned documents, bundled in every package
+- [x] Page rotation, watermark and page numbers
+- [x] PDF ⇄ image conversion and document info editing
+- [x] Update notifications
+- [x] English interface
+- [ ] Add and remove passwords
 
-## 🤝 Katkıda bulunma
+## 🤝 Contributing
 
-1. Depoyu fork edin ve ayrı bir dal açın.
-2. `uv run pytest` ve `uv run ruff check src tests scripts` komutlarının geçtiğinden emin olun.
-3. Açıklayıcı bir pull request gönderin.
+1. Fork the repository and create a branch.
+2. Make sure `uv run pytest` and `uv run ruff check src tests scripts` pass.
+3. Open a pull request with a clear description.
 
-## 📄 Lisans
+## 📄 License
 
-[MIT](LICENSE). Linux paketleri LGPL lisanslı Qt for Python (PySide6) içerir.
+[MIT](LICENSE). Linux packages include Qt for Python (PySide6), licensed under the LGPL.

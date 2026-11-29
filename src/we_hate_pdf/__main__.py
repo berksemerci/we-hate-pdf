@@ -56,20 +56,20 @@ def _parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
         prog="we-hate-pdf",
-        description="We Hate PDF masaüstü uygulamasını başlatır.",
+        description="Start the We Hate PDF desktop app.",
     )
-    parser.add_argument("files", nargs="*", help="Açılışta yüklenecek PDF dosyaları.")
-    parser.add_argument("--port", type=int, default=8000, help="Tercih edilen yerel port.")
+    parser.add_argument("files", nargs="*", help="PDF files to load on start-up.")
+    parser.add_argument("--port", type=int, default=8000, help="Preferred local port.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--browser",
         action="store_true",
-        help="Masaüstü penceresi yerine varsayılan tarayıcıda açar.",
+        help="Open in the default browser instead of the desktop window.",
     )
     mode.add_argument(
         "--no-browser",
         action="store_true",
-        help="Yalnızca yerel servisi başlatır; pencere veya tarayıcı açmaz.",
+        help="Start the local API only; open no window or browser.",
     )
     parser.add_argument("--debug", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -84,8 +84,8 @@ def _run_server(port: int, open_browser: bool) -> None:
     url = f"http://{LOCAL_HOST}:{port}"
     if open_browser:
         threading.Thread(target=_open_browser_when_ready, args=(port,), daemon=True).start()
-    print(f"We Hate PDF hazır: {url}")
-    print("Kapatmak için bu pencereyi kapatın veya Ctrl+C tuşlarına basın.")
+    print(f"We Hate PDF is ready: {url}")
+    print("Close this window or press Ctrl+C to quit.")
     uvicorn.run(app, host=LOCAL_HOST, port=port, log_level="warning")
 
 
@@ -115,7 +115,7 @@ def main() -> None:
                 run_desktop(LOCAL_HOST, port, debug=args.debug)
                 return
             except Exception as exc:  # pragma: no cover - depends on the OS webview
-                print(f"Masaüstü penceresi açılamadı ({exc}); tarayıcı kullanılacak.")
+                print(f"Could not open the desktop window ({exc}); using the browser instead.")
                 from we_hate_pdf.app import app
 
                 app.state.desktop = False

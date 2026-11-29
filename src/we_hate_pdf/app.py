@@ -42,7 +42,7 @@ IMAGE_TYPES = {"png": "image/png", "jpg": "image/jpeg", "zip": ZIP_TYPE}
 
 app = FastAPI(
     title="We Hate PDF",
-    description="Yerel ve açık kaynaklı PDF araç kutusu",
+    description="Local, open-source PDF toolbox API",
     version=__version__,
     docs_url=None,
     redoc_url=None,
