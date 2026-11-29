@@ -80,8 +80,16 @@ def _candidates() -> list[tuple[str, str | None]]:
 def _run(args: list[str], tessdata: str | None, timeout: float = 30):
     env = dict(os.environ)
     env["OMP_THREAD_LIMIT"] = "1"  # we parallelise across pages instead
+    # Embedded engine (Linux): load the shared libraries shipped next to it.
+    lib_dir = Path(args[0]).parent / "lib"
+    if sys.platform.startswith("linux") and _bundled_dir() and lib_dir.is_dir():
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(
+            filter(None, [str(lib_dir), env.get("LD_LIBRARY_PATH")])
+        )
     if tessdata:
+        # Embedded engine: use its own language data.
         env["TESSDATA_PREFIX"] = tessdata
+        args = [args[0], "--tessdata-dir", tessdata, *args[1:]]
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
     return subprocess.run(
         args, capture_output=True, timeout=timeout, env=env, creationflags=flags, check=False
@@ -94,7 +102,7 @@ def find_tesseract() -> Tesseract | None:
         if not Path(executable).is_file():
             continue
         try:
-            version = _run([executable, "--version"], tessdata)
+            version = _run([executable, "--version"], None)
             listed = _run([executable, "--list-langs"], tessdata)
         except (OSError, subprocess.SubprocessError):
             continue

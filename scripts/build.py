@@ -29,6 +29,7 @@ BUILD = ROOT / "build"
 APP_NAME = "We Hate PDF"
 TESSDATA_URL = "https://github.com/tesseract-ocr/tessdata_fast/raw/main/{lang}.traineddata"
 OCR_LANGUAGES = ("eng", "tur", "osd")
+PDF_TTF_URL = "https://github.com/tesseract-ocr/tesseract/raw/main/tessdata/pdf.ttf"
 APPIMAGETOOL_URL = (
     "https://github.com/AppImage/appimagetool/releases/download/continuous/"
     "appimagetool-{arch}.AppImage"
@@ -67,54 +68,149 @@ def pyinstaller() -> None:
     )
 
 
-# ───────────── Windows ─────────────
-def find_tesseract_install() -> Path | None:
-    for root in (env("TESSERACT_DIR"), env("PROGRAMFILES"), r"C:\Program Files"):
-        if not root:
+# ───────────── Embedded Tesseract OCR ─────────────
+# The OCR engine ships inside every package so users never install anything:
+#   build/tesseract/tesseract(.exe)   program
+#   build/tesseract/*.dll | lib/*     its shared libraries
+#   build/tesseract/tessdata/         eng, tur, osd + pdf.ttf
+GLIBC_LIBS = {
+    "libc.so", "libm.so", "libdl.so", "libpthread.so", "librt.so", "ld-linux",
+    "linux-vdso", "libresolv.so", "libutil.so",
+}
+
+
+def find_tesseract_exe() -> Path | None:
+    if sys.platform == "win32":
+        for root in (env("TESSERACT_DIR"), env("PROGRAMFILES"), r"C:\Program Files"):
+            if not root:
+                continue
+            folder = Path(root)
+            for candidate in (folder / "tesseract.exe", folder / "Tesseract-OCR" / "tesseract.exe"):
+                if candidate.is_file():
+                    return candidate
+        return None
+    found = env("TESSERACT_EXE") or shutil.which("tesseract")
+    return Path(found).resolve() if found else None
+
+
+def installed_tessdata(exe: Path) -> Path | None:
+    """Ask Tesseract where its language data lives."""
+    result = subprocess.run([str(exe), "--list-langs"], capture_output=True, text=True, check=False)
+    match = re.search(r'"(.+?)"', (result.stdout or "") + (result.stderr or ""))
+    if match and Path(match.group(1)).is_dir():
+        return Path(match.group(1))
+    sibling = exe.parent / "tessdata"
+    return sibling if sibling.is_dir() else None
+
+
+def windows_dll_closure(exe: Path) -> list[Path]:
+    """DLLs from the Tesseract folder that tesseract.exe actually loads (recursively).
+
+    The installer folder also holds training tools and their dependencies; copying
+    only the import closure keeps the bundle small.
+    """
+    from PyInstaller.depend.bindepend import get_imports
+
+    available = {item.name.lower(): item for item in exe.parent.glob("*.dll")}
+    needed: dict[str, Path] = {}
+    pending = [exe]
+    while pending:
+        binary = pending.pop()
+        for name, _resolved in get_imports(str(binary)):
+            dll = available.get(Path(name).name.lower())
+            if dll and dll.name.lower() not in needed:
+                needed[dll.name.lower()] = dll
+                pending.append(dll)
+    return list(needed.values())
+
+
+def copy_linux_libraries(exe: Path, lib_dir: Path) -> None:
+    output = subprocess.run(["ldd", str(exe)], capture_output=True, text=True, check=True).stdout
+    for line in output.splitlines():
+        match = re.search(r"=>\s+(/\S+)", line)
+        if not match:
             continue
-        folder = Path(root)
-        folder = folder if (folder / "tesseract.exe").is_file() else folder / "Tesseract-OCR"
-        if (folder / "tesseract.exe").is_file():
-            return folder
-    return None
+        library = Path(match.group(1))
+        if any(library.name.startswith(name) for name in GLIBC_LIBS):
+            continue
+        shutil.copy2(library.resolve(), lib_dir / library.name)
+
+
+def bundle_macos_libraries(exe: Path, lib_dir: Path) -> None:
+    # dylibbundler copies every non-system dylib and rewrites install names
+    # to @executable_path/lib/, so the program runs from any folder.
+    run("dylibbundler", "-od", "-b", "-x", exe, "-d", lib_dir, "-p", "@executable_path/lib/")
+    for binary in [exe, *lib_dir.glob("*.dylib")]:
+        run("codesign", "--force", "-s", "-", binary)  # re-sign after rewriting (arm64)
 
 
 def prepare_tesseract() -> None:
-    """Copy a Tesseract install (UB Mannheim build) into build/tesseract for bundling.
-
-    Only the program, its DLLs and the eng/tur/osd language data are bundled,
-    which keeps the installer small. Missing language files are downloaded.
-    """
     target = BUILD / "tesseract"
     shutil.rmtree(target, ignore_errors=True)
-    source = find_tesseract_install()
-    if source is None:
-        print("! Tesseract OCR bulunamadı; OCR motoru pakete eklenmedi.")
+    exe = find_tesseract_exe()
+    if exe is None:
+        message = "Tesseract OCR bulunamadı; OCR motoru pakete eklenemedi."
+        if env("CI"):
+            raise SystemExit(message)  # release builds must contain the engine
+        print(f"! {message}")
         return
+    source_data = installed_tessdata(exe)
     target.mkdir(parents=True)
-    for item in source.iterdir():
-        if item.is_file() and item.suffix.lower() in {".exe", ".dll"} and (
-            item.name.lower().startswith("tesseract") or item.suffix.lower() == ".dll"
-        ):
-            shutil.copy2(item, target / item.name)
-    for extra in ("LICENSE", "LICENSE.txt", "COPYING"):
-        if (source / extra).is_file():
-            shutil.copy2(source / extra, target / "LICENSE.txt")
+    program = target / exe.name
+    shutil.copy2(exe, program)
+    program.chmod(0o755)
+
+    if sys.platform == "win32":
+        for dll in windows_dll_closure(exe):
+            shutil.copy2(dll, target / dll.name)
+    else:
+        lib_dir = target / "lib"
+        lib_dir.mkdir()
+        if sys.platform == "darwin":
+            bundle_macos_libraries(program, lib_dir)
+        else:
+            copy_linux_libraries(exe, lib_dir)
+
     tessdata = target / "tessdata"
     tessdata.mkdir()
-    if (source / "tessdata" / "pdf.ttf").is_file():
-        shutil.copy2(source / "tessdata" / "pdf.ttf", tessdata / "pdf.ttf")
+    if source_data and (source_data / "pdf.ttf").is_file():
+        shutil.copy2(source_data / "pdf.ttf", tessdata / "pdf.ttf")
     for lang in OCR_LANGUAGES:
-        installed = source / "tessdata" / f"{lang}.traineddata"
-        if installed.is_file():
-            shutil.copy2(installed, tessdata / installed.name)
+        name = f"{lang}.traineddata"
+        installed = source_data / name if source_data else None
+        if installed and installed.is_file():
+            shutil.copy2(installed, tessdata / name)
         else:
-            print(f"Downloading {lang}.traineddata…")
-            urllib.request.urlretrieve(TESSDATA_URL.format(lang=lang), tessdata / installed.name)
+            print(f"Downloading {name}…")
+            urllib.request.urlretrieve(TESSDATA_URL.format(lang=lang), tessdata / name)
+    if not (tessdata / "pdf.ttf").is_file():
+        print("Downloading pdf.ttf…")
+        urllib.request.urlretrieve(PDF_TTF_URL, tessdata / "pdf.ttf")
+
+    # Fail early if the copied engine cannot start on its own.
+    probe_env = {**os.environ, "TESSDATA_PREFIX": str(tessdata)}
+    if sys.platform.startswith("linux"):
+        probe_env["LD_LIBRARY_PATH"] = str(target / "lib")
+    probe = subprocess.run(
+        [str(program), "--tessdata-dir", str(tessdata), "--list-langs"],
+        capture_output=True, text=True, env=probe_env, check=False,
+    )
+    if probe.returncode != 0 or "tur" not in probe.stdout:
+        raise SystemExit(f"Gömülü Tesseract çalışmadı:\n{probe.stdout}\n{probe.stderr}")
     size = sum(path.stat().st_size for path in target.rglob("*") if path.is_file())
-    print(f"Bundled Tesseract from {source} ({size / 1024 / 1024:.1f} MB)")
+    print(f"Bundled Tesseract from {exe} ({size / 1024 / 1024:.1f} MB)")
 
 
+def restore_tesseract_permissions() -> None:
+    """PyInstaller copies data files without the executable bit; put it back."""
+    if sys.platform == "win32":
+        return
+    for program in DIST.rglob("tesseract/tesseract"):
+        if program.is_file():
+            program.chmod(0o755)
+
+
+# ───────────── Windows ─────────────
 def find_signtool() -> Path | None:
     found = shutil.which("signtool")
     if found:
@@ -183,6 +279,11 @@ def package_macos(v: str) -> list[Path]:
     sign = ["codesign", "--force", "--deep", "--timestamp", "--options", "runtime", "-s", identity]
     if identity == "-":
         sign = ["codesign", "--force", "--deep", "-s", "-"]  # ad-hoc: required on Apple Silicon
+    # --deep does not reach Mach-O files kept as resources (the OCR engine): sign them first.
+    for program in app.rglob("tesseract/tesseract"):
+        if program.is_file() and not program.is_symlink():
+            for binary in [program, *program.parent.glob("lib/*.dylib")]:
+                run(*[part for part in sign if part != "--deep"], binary)
     run(*sign, app)
 
     staging = BUILD / "dmg"
@@ -253,15 +354,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--skip-package", action="store_true", help="Only run PyInstaller.")
     parser.add_argument(
-        "--no-tesseract", action="store_true", help="Do not bundle Tesseract OCR (Windows)."
+        "--no-tesseract", action="store_true", help="Do not bundle the Tesseract OCR engine."
     )
     args = parser.parse_args()
 
     v = version()
     print(f"Building {APP_NAME} {v} for {sys.platform}/{arch()}")
-    if sys.platform == "win32" and not args.no_tesseract:
+    if not args.no_tesseract:
         prepare_tesseract()
     pyinstaller()
+    restore_tesseract_permissions()
     if args.skip_package:
         return
     if sys.platform == "win32":

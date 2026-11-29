@@ -80,7 +80,11 @@ jobs:
             libfuse2 libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 \
             libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libnss3 \
-            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2 xvfb
+            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2 xvfb             tesseract-ocr tesseract-ocr-tur
+
+      - name: Install Tesseract OCR (macOS)
+        if: runner.os == 'macOS'
+        run: brew install tesseract dylibbundler
 
       - name: Install Inno Setup and Tesseract OCR
         if: runner.os == 'Windows'
@@ -145,17 +149,23 @@ jobs:
       - name: Smoke test (macOS)
         if: runner.os == 'macOS'
         run: |
+          brew uninstall --ignore-dependencies tesseract  # prove the app uses its own copy
           "dist/We Hate PDF.app/Contents/MacOS/We Hate PDF" --no-browser --port 8765 &
           sleep 8
           curl --fail http://127.0.0.1:8765/api/health
+          curl --fail -s http://127.0.0.1:8765/api/ocr/status | tee ocr.json
+          grep -q '"available":true' ocr.json
           kill %1
 
       - name: Smoke test (Linux)
         if: runner.os == 'Linux'
         run: |
+          sudo apt-get remove -y tesseract-ocr libtesseract4 > /dev/null  # prove the app uses its own copy
           dist/we-hate-pdf/we-hate-pdf --no-browser --port 8765 &
           sleep 8
           curl --fail http://127.0.0.1:8765/api/health
+          curl --fail -s http://127.0.0.1:8765/api/ocr/status | tee ocr.json
+          grep -q '"available":true' ocr.json
           kill %1
           chmod +x dist/*.AppImage
           APPIMAGE_EXTRACT_AND_RUN=1 dist/*.AppImage --version

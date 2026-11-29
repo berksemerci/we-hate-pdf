@@ -34,7 +34,7 @@
 | **PDF → Excel** | Algılanan tabloları ayrı, biçimlendirilmiş çalışma sayfalarına aktarır. |
 | **PDF → Görsel** | Sayfaları 72/150/300 DPI PNG veya JPG olarak dışa aktarır; çok sayfa ZIP olarak kaydedilir. |
 | **Görsel → PDF** | JPG, PNG, WebP, TIFF… görselleri sıralayıp tek PDF yapar; görsele uygun, A4 veya Letter sayfa, yön ve kenar boşluğu seçimi. JPEG'ler yeniden sıkıştırılmadan gömülür. |
-| **Metin tanıma (OCR)** | Taranmış PDF'lere görünmez bir metin katmanı ekler; belge aranabilir ve metni kopyalanabilir olur, görünüm değişmez. Tesseract OCR kullanır (Türkçe, İngilizce ve yüklü diğer diller). |
+| **Metin tanıma (OCR)** | Taranmış PDF'lere görünmez bir metin katmanı ekler; belge aranabilir ve metni kopyalanabilir olur, görünüm değişmez. Gömülü Tesseract OCR motoruyla çalışır (Türkçe + İngilizce). |
 
 **Masaüstü deneyimi**
 
@@ -87,20 +87,21 @@ Her sürümle birlikte `SHA256SUMS.txt` yayımlanır.
 Kurulum dosyasını çalıştırın. Paket imzalı değilse SmartScreen *"Windows bilgisayarınızı korudu"*
 uyarısı gösterebilir: **Ek bilgi → Yine de çalıştır**. Uygulama, Windows 10/11'de hazır gelen
 Microsoft Edge WebView2 bileşenini kullanır; eksikse kurulum sihirbazı indirme sayfasını önerir.
-Windows paketi Tesseract OCR motorunu (Türkçe + İngilizce) içinde taşır; ek kurulum gerekmez.
 
-### Metin tanıma (OCR) için Tesseract
+### Metin tanıma (OCR)
 
-Windows paketinde hazır gelir. macOS ve Linux'ta ücretsiz Tesseract'ı bir kez kurun; uygulama
-otomatik bulur (OCR ekranındaki *Yeniden denetle* düğmesiyle uygulamayı kapatmadan da algılar):
+Tesseract OCR motoru ve Türkçe + İngilizce dil verisi **tüm paketlerin içinde** gelir
+(Windows, macOS, Linux); ayrıca bir şey kurmanız gerekmez.
+
+Yalnızca kaynak koddan çalıştırırken (`uv run we-hate-pdf`) sistemde Tesseract bulunmalıdır:
 
 ```bash
+winget install UB-Mannheim.TesseractOCR                   # Windows
 brew install tesseract tesseract-lang                     # macOS
 sudo apt install tesseract-ocr tesseract-ocr-tur          # Ubuntu / Debian
-sudo dnf install tesseract tesseract-langpack-tur         # Fedora
 ```
 
-Farklı bir konumdaki Tesseract için `WHP_TESSERACT=/yol/tesseract` ortam değişkeni kullanılabilir.
+Farklı bir Tesseract kullanmak için `WHP_TESSERACT=/yol/tesseract` ortam değişkeni ayarlanabilir.
 
 ### macOS
 
@@ -162,9 +163,13 @@ uv run python scripts/build.py
 
 | Platform | Ek araç | Çıktı (`dist/`) |
 |---|---|---|
-| Windows | [Inno Setup 6](https://jrsoftware.org/isdl.php) (yoksa yalnızca taşınabilir ZIP) | `*-setup.exe`, `*-portable.zip` |
-| macOS | Xcode komut satırı araçları (`codesign`, `hdiutil`) | `*.dmg` |
-| Linux | `appimagetool` (otomatik indirilir), `libfuse2` | `*.AppImage`, `*.tar.gz` |
+| Windows | [Inno Setup 6](https://jrsoftware.org/isdl.php) (yoksa yalnızca taşınabilir ZIP), Tesseract (`choco install tesseract`) | `*-setup.exe`, `*-portable.zip` |
+| macOS | Xcode komut satırı araçları, `brew install tesseract dylibbundler` | `*.dmg` |
+| Linux | `appimagetool` (otomatik indirilir), `libfuse2`, `apt install tesseract-ocr` | `*.AppImage`, `*.tar.gz` |
+
+Derleme betiği Tesseract'ı, yalnızca ihtiyaç duyduğu kütüphanelerle ve `eng`/`tur`/`osd` dil
+verisiyle pakete kopyalar ve kopyanın tek başına çalıştığını doğrular. OCR'sız derleme için
+`--no-tesseract` kullanılabilir.
 
 `--skip-package` yalnızca PyInstaller klasörünü üretir.
 
@@ -291,7 +296,7 @@ uv run we-hate-pdf --browser       # arayüzü tarayıcı geliştirici araçlar�
 | PDF okuma/yazma | pypdf, pdfplumber |
 | Sayfa görüntüleme | pypdfium2, Pillow |
 | Numara, filigran, görselden PDF | ReportLab |
-| Metin tanıma | Tesseract OCR |
+| Metin tanıma | Tesseract OCR (Apache 2.0, pakete gömülü) |
 | Word / Excel | python-docx, openpyxl |
 | Paketleme | PyInstaller, Inno Setup, hdiutil, appimagetool |
 
@@ -313,7 +318,7 @@ uv run we-hate-pdf --browser       # arayüzü tarayıcı geliştirici araçlar�
 - [x] Güncelleme bildirimi
 - [x] İngilizce arayüz
 - [ ] Parola ekleme ve kaldırma
-- [ ] macOS ve Linux paketlerine gömülü OCR motoru
+- [x] Tüm paketlerde gömülü OCR motoru
 
 ## 🤝 Katkıda bulunma
 

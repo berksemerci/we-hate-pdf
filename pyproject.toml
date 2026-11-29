@@ -78,3 +78,8 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["B008"]  # FastAPI's File()/Form() defaults are idiomatic
+
+[tool.uv]
+# Always use prebuilt cryptography wheels. Newer releases have no Intel-macOS wheel;
+# a source build links Homebrew's OpenSSL and clashes with Python's own in the app bundle.
+no-build-package = ["cryptography"]
