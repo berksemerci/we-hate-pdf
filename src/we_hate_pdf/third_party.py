@@ -87,11 +87,22 @@ def python_closure(root: str = APP_DIST) -> list:
     return [found[key] for key in sorted(found)]
 
 
-# Packages whose wheels ship no license file: (SPDX id, copyright line)
-PYTHON_OVERRIDES = {
-    # Author and license taken from the package metadata (PyPI: proxy_tools 0.1.0).
-    "proxy-tools": ("MIT", "Copyright (c) Jonathan Tushman"),
-}
+# Packages whose wheels ship no license file: name pattern -> (license, standard texts).
+# The copyright line is taken from the package's own Author metadata.
+PYTHON_OVERRIDES: list[tuple[str, str, list[str]]] = [
+    (r"^proxy-tools$", "MIT", ["MIT"]),
+    # PyObjC (macOS) is MIT licensed.
+    (r"^pyobjc(-core|-framework-.+)?$", "MIT", ["MIT"]),
+    # Qt for Python (Linux): used under the LGPL-3.0 option, which requires the GPL-3.0 text.
+    (r"^(pyside6(-.+)?|shiboken6(-.+)?)$", "LGPL-3.0-only", ["LGPL-3.0-only", "GPL-3.0-only"]),
+]
+
+
+def python_override(name: str) -> tuple[str, list[str]] | None:
+    for pattern, license_name, spdx_ids in PYTHON_OVERRIDES:
+        if re.match(pattern, _normal(name)):
+            return license_name, spdx_ids
+    return None
 
 
 # Packages that ship a license file but no license field in their metadata.
@@ -131,11 +142,13 @@ def python_component(dist) -> Component:
                 continue
             texts.append({"title": Path(path).name, "text": text})
     license_name = license_name or LICENSE_NAMES.get(_normal(name), "")
-    override = PYTHON_OVERRIDES.get(_normal(name))
+    override = python_override(name)
     if not texts and override:
         license_name = license_name or override[0]
-        texts.append({"title": "Copyright", "text": override[1]})
-        texts.append(spdx_text(override[0]))
+        author = dist.metadata.get("Author") or dist.metadata.get("Author-email") or ""
+        if author:
+            texts.append({"title": "Copyright", "text": f"Copyright (c) {author}"})
+        texts.extend(spdx_text(identifier) for identifier in override[1])
     return Component(
         name=name,
         version=dist.version,

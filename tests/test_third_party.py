@@ -61,3 +61,13 @@ def test_licenses_endpoint_includes_app_license():
     assert body["app"]["license"] == "MIT"
     assert "MIT License" in body["app_license"]
     assert any(component["name"] == "Python" for component in body["components"])
+
+
+def test_platform_packages_without_license_files_are_covered():
+    for name in ["PySide6", "PySide6_Addons", "PySide6_WebEngine", "shiboken6", "pyobjc-core",
+                 "pyobjc-framework-Security", "proxy_tools"]:
+        assert third_party.python_override(name), name
+    license_name, texts = third_party.python_override("PySide6_Essentials")
+    assert license_name == "LGPL-3.0-only"
+    assert texts == ["LGPL-3.0-only", "GPL-3.0-only"]
+    assert third_party.python_override("requests") is None
