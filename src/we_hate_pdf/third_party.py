@@ -306,6 +306,11 @@ def platform_components(target: str = sys.platform) -> list[Component]:
     return components
 
 
+# One GitHub release per Qt version holds the mirrored Qt / PySide6 source archives
+# (created by the release workflow); every Linux package links to it.
+QT_SOURCE_RELEASE = "https://github.com/berksemerci/we-hate-pdf/releases/tag/qt-source-{version}"
+
+
 def qt_component() -> Component:
     """Qt as shipped inside PySide6, with links to the exact-version source code."""
     try:
@@ -315,12 +320,11 @@ def qt_component() -> Component:
     if version:
         major_minor = ".".join(version.split(".")[:2])
         sources = (
-            f"Corresponding source code for this exact version — Qt {version}: "
-            f"https://download.qt.io/official_releases/qt/{major_minor}/{version}/single/ ; "
-            f"Qt for Python {version}: "
-            "https://download.qt.io/official_releases/QtForPython/pyside6/"
-            f"PySide6-{version}-src/ ; "
-            f"archive mirror: https://download.qt.io/archive/qt/{major_minor}/{version}/single/"
+            f"Complete corresponding source code for Qt {version} and Qt for Python "
+            f"{version}, mirrored by this project: {QT_SOURCE_RELEASE.format(version=version)} "
+            f"(official: https://download.qt.io/official_releases/qt/{major_minor}/{version}"
+            f"/single/ and https://download.qt.io/official_releases/QtForPython/pyside6/"
+            f"PySide6-{version}-src/)"
         )
     else:
         sources = "Source code: https://download.qt.io/official_releases/qt/"
@@ -591,8 +595,8 @@ def copyleft_summary(inventory: dict) -> list[str]:
     return [
         "Components licensed under the GNU LGPL: " + ", ".join(lgpl) + ".",
         "They are shipped unmodified as separate shared libraries that you may replace.",
-        "Their corresponding source code is linked in each component's entry below and is",
-        "also published on the release page of this version.",
+        "Their complete corresponding source code is mirrored on this project's GitHub",
+        "Releases; the exact link is in each component's entry below.",
     ]
 
 
