@@ -165,10 +165,11 @@ def _native(name, license_name, url, spdx_ids, note=""):
     return {"name": name, "license": license_name, "url": url, "spdx": spdx_ids, "note": note}
 
 
+# Copyleft libraries are rejected by the release gate; this note only appears in local
+# (non-strict) builds that still contain one.
 SOURCE_NOTE = (
-    "Distributed as an unmodified, separately loadable library. The complete corresponding "
-    "source code is available from the project URL; on request we will also provide it "
-    "for at least three years from the release date (see THIRD_PARTY_NOTICES)."
+    "Copyleft library: its corresponding source code must accompany any distribution. "
+    "Release builds of We Hate PDF do not include it."
 )
 
 # Library file name patterns → component. Used on Windows (and as a fallback elsewhere).
@@ -376,7 +377,24 @@ COPYLEFT_ALLOWED = {
     "linux": [r"^Qt 6 ", r"^PySide6", r"^shiboken6", r"^libstdc\+\+6", r"^libgcc-s1"],
 }
 # On Linux, system libraries are identified by their Ubuntu package; only these may ship.
-LINUX_SYSTEM_PACKAGES = [r"^libstdc\+\+6\b", r"^libgcc-s1\b"]
+LINUX_SYSTEM_PACKAGES = [
+    r"^libstdc\+\+6\b", r"^libgcc-s1\b",
+    # MIT-licensed X11 helpers that Qt needs and many desktops do not install by default.
+    r"^libxcb-(cursor0|icccm4|image0|keysyms1|render-util0|util1)\b", r"^libxkbcommon-x11-0\b",
+]
+
+# Linux: system libraries that stay in the package. Everything else that PyInstaller
+# finds in the system library folders is provided by the user's desktop (as in other
+# AppImages) and is not redistributed.
+LINUX_BUNDLED_SYSTEM_LIBS = re.compile(
+    r"^lib(xcb-(cursor|icccm|image|keysyms|render-util|util)|xkbcommon-x11|stdc\+\+|gcc_s)\.so"
+)
+LINUX_SYSTEM_DIRS = ("/lib/", "/lib64/", "/usr/lib/", "/usr/lib64/")
+
+
+def linux_host_library(name: str, source: str) -> bool:
+    """True for a system library the Linux package should load from the user's desktop."""
+    return source.startswith(LINUX_SYSTEM_DIRS) and not LINUX_BUNDLED_SYSTEM_LIBS.match(name)
 
 
 COPYLEFT_HEADER_RE = re.compile(
@@ -384,7 +402,20 @@ COPYLEFT_HEADER_RE = re.compile(
 )
 # Components whose license files include a GPL text only as one option of a dual license,
 # with the permissive option chosen: name pattern -> the option we use.
-DUAL_LICENSE_CHOICES: dict[str, str] = {}
+DUAL_LICENSE_CHOICES: dict[str, tuple[str, str]] = {
+    r"\(xz \d": ("0BSD", "liblzma is licensed 0BSD. The GPL/LGPL texts installed with the "
+                          "xz package cover its command-line scripts, which are not shipped."),
+    r"\(zstd \d": ("BSD-3-Clause", "Zstandard is dual-licensed BSD-3-Clause OR GPL-2.0-only; "
+                                    "it is used here under BSD-3-Clause."),
+}
+
+
+def apply_license_choices(components: list[Component]) -> None:
+    for component in components:
+        for pattern, (choice, note) in DUAL_LICENSE_CHOICES.items():
+            if re.search(pattern, component.name):
+                component.license = choice
+                component.note = " ".join(filter(None, [component.note, note]))
 
 
 GCC_EXCEPTION_RE = re.compile(r"GCC RUNTIME LIBRARY EXCEPTION", re.I)
@@ -517,6 +548,7 @@ def build_inventory(
     python = [python_component(dist) for dist in closure]
     natives, unknown = native_library_components(library_files or [], license_files)
     natives = sorted(natives + list(extra_components or []), key=lambda item: item.name.lower())
+    apply_license_choices(natives)
     missing = [item.name for item in python if not item.texts]
     if strict:
         violations = copyleft_violations(platform_components() + natives + python)
@@ -544,6 +576,26 @@ def build_inventory(
     }
 
 
+def copyleft_summary(inventory: dict) -> list[str]:
+    """One accurate paragraph about GPL/LGPL components in this particular package."""
+    lgpl = [
+        component["name"] for component in inventory["components"]
+        if "LGPL" in component["license"].upper()
+    ]
+    if not lgpl:
+        return [
+            "This package contains no components licensed under the GNU GPL or LGPL that",
+            "require their source code to be provided. (The GCC runtime libraries and the",
+            "PyInstaller bootloader are covered by their respective license exceptions.)",
+        ]
+    return [
+        "Components licensed under the GNU LGPL: " + ", ".join(lgpl) + ".",
+        "They are shipped unmodified as separate shared libraries that you may replace.",
+        "Their corresponding source code is linked in each component's entry below and is",
+        "also published on the release page of this version.",
+    ]
+
+
 def notices_text(inventory: dict) -> str:
     """Plain-text THIRD_PARTY_NOTICES for the package."""
     app = inventory["app"]
@@ -554,10 +606,7 @@ def notices_text(inventory: dict) -> str:
         f"{app['name']} is licensed under the MIT License. It includes the following",
         "third-party software, each under its own license as reproduced below.",
         "",
-        "Source code for components under the GNU LGPL/GPL is available from the URLs",
-        "listed for each component. On request (open an issue at",
-        "https://github.com/berksemerci/we-hate-pdf/issues) we will provide the complete",
-        "corresponding source code for at least three years from the release date.",
+        *copyleft_summary(inventory),
         "",
     ]
     for component in inventory["components"]:

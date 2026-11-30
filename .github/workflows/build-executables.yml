@@ -199,6 +199,12 @@ jobs:
           curl --fail -s http://127.0.0.1:8765/api/ocr/status | tee ocr.json
           grep -q '"available":true' ocr.json
           kill %1
+          # The desktop window must start with the system libraries of the host.
+          xvfb-run -a dist/we-hate-pdf/we-hate-pdf --port 8766 > window.log 2>&1 &
+          sleep 15
+          curl --fail -s http://127.0.0.1:8766/api/health | tee health.json
+          grep -q '"desktop":true' health.json || { cat window.log; exit 1; }
+          pkill -f "we-hate-pdf --port 8766" || true
           chmod +x dist/*.AppImage
           APPIMAGE_EXTRACT_AND_RUN=1 dist/*.AppImage --version
 

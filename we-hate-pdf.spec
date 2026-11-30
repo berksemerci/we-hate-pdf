@@ -79,6 +79,15 @@ a = Analysis(
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 import notices  # noqa: E402
 
+if sys.platform.startswith("linux"):
+    # Load desktop system libraries (GLib, GTK, X11, fontconfig, NSS, ...) from the user's
+    # system instead of redistributing them; keep only the few Qt needs that are often missing.
+    from we_hate_pdf.third_party import linux_host_library
+
+    kept = [entry for entry in a.binaries if not linux_host_library(Path(entry[0]).name, entry[1])]
+    print(f"Linux: {len(a.binaries) - len(kept)} system libraries left to the host system")
+    a.binaries = kept
+
 for generated in notices.generate([(dest, src) for dest, src, _kind in a.binaries]):
     a.datas.append((f"we_hate_pdf/third_party/{generated.name}", str(generated), "DATA"))
 

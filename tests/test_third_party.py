@@ -133,3 +133,21 @@ def test_classify_bundled_binaries(tmp_path):
     ])
     assert [d.metadata["Name"].lower() for d in dists] == ["pillow"]
     assert natives == [("libmystery.so.1", str(stray))]
+
+
+def test_linux_host_library_policy():
+    host = third_party.linux_host_library
+    assert host("libglib-2.0.so.0", "/lib/x86_64-linux-gnu/libglib-2.0.so.0")
+    assert host("libnss3.so", "/usr/lib/x86_64-linux-gnu/libnss3.so")
+    assert not host("libxcb-cursor.so.0", "/lib/x86_64-linux-gnu/libxcb-cursor.so.0")
+    assert not host("libQt6Core.so.6", "/opt/venv/lib/python3.12/site-packages/PySide6/Qt/lib/x")
+
+
+def test_dual_license_choice_clears_gate():
+    zstd = third_party.Component(
+        "Zstandard (zstd 1.5.7_1)", "see license file",
+        texts=[{"title": "COPYING", "text": "GNU GENERAL PUBLIC LICENSE\nVersion 2"}],
+    )
+    third_party.apply_license_choices([zstd])
+    assert zstd.license == "BSD-3-Clause"
+    assert third_party.copyleft_violations([zstd], "darwin") == []
