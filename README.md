@@ -17,9 +17,28 @@
   </p>
 
   <p><strong>No sign-up · No cloud · No telemetry · Works fully offline</strong></p>
+
+  <img src="docs/screenshots/merge.png" width="900" alt="We Hate PDF merging three PDFs, with the tool list in the sidebar" />
 </div>
 
 ---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/organize.png" alt="Organize pages: page thumbnails from two PDFs and the new document with a rotated page" /><p align="center"><b>Organize pages</b> · thumbnails, rotate, duplicate, reorder</p></td>
+    <td width="50%"><img src="docs/screenshots/split.png" alt="Split a PDF: split rules and the output plan" /><p align="center"><b>Split</b> · every page, every N pages, cut points or custom groups</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/stamp.png" alt="Page numbers and a CONFIDENTIAL watermark with colour, opacity, size and angle controls" /><p align="center"><b>Page numbers &amp; watermark</b></p></td>
+    <td><img src="docs/screenshots/convert.png" alt="PDF to Word with the Keep layout and Editable content options" /><p align="center"><b>PDF → Word</b> · keep the layout or get editable content</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/images.png" alt="PDF to images with PNG or JPG format and 72, 150 or 300 DPI" /><p align="center"><b>PDF → Images</b> · PNG or JPG at 72–300 DPI</p></td>
+    <td><img src="docs/screenshots/dark.png" alt="The merge screen in dark theme" /><p align="center"><b>Dark theme</b> · light, dark or follow the system</p></td>
+  </tr>
+</table>
 
 ## ✨ Features
 
@@ -265,6 +284,7 @@ curl -X POST http://127.0.0.1:8000/api/merge \
 we-hate-pdf/
 ├── .github/workflows/build-executables.yml  # Tests, 4 platform builds, releases
 ├── assets/                                  # App icons (ICO, ICNS, PNG)
+├── docs/screenshots/                        # README screenshots
 ├── packaging/
 │   ├── windows/installer.iss                # Inno Setup installer
 │   └── linux/                               # AppImage AppRun and .desktop entry
