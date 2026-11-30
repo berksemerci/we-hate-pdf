@@ -168,12 +168,22 @@ uv run python scripts/build.py
 
 | Platform | Extra tools | Output (`dist/`) |
 |---|---|---|
-| Windows | [Inno Setup 6](https://jrsoftware.org/isdl.php) (portable ZIP only without it), Tesseract (`choco install tesseract`) | `*-setup.exe`, `*-portable.zip` |
+| Windows | [Inno Setup 6](https://jrsoftware.org/isdl.php) (portable ZIP only without it), Tesseract built with vcpkg (see below) | `*-setup.exe`, `*-portable.zip` |
 | macOS | Xcode command line tools, `brew install tesseract dylibbundler` | `*.dmg` |
-| Linux | `appimagetool` (downloaded automatically), `libfuse2`, `apt install tesseract-ocr` | `*.AppImage`, `*.tar.gz` |
+| Linux | `appimagetool` (downloaded automatically), `libfuse2`, Tesseract built with vcpkg | `*.AppImage`, `*.tar.gz` |
+
+On Windows and Linux, build Tesseract without its optional curl/libarchive features (so no GPL/LGPL
+libraries end up in the package) and point the build at it:
+
+```bash
+vcpkg install "tesseract[core]" --triplet whp-x64-windows --overlay-triplets packaging/vcpkg/triplets   # or whp-x64-linux
+export VCPKG_INSTALLED_DIR=<vcpkg>/installed/whp-x64-windows
+export TESSERACT_EXE=$VCPKG_INSTALLED_DIR/tools/tesseract/tesseract.exe
+```
 
 The build script copies Tesseract into the package together with only the libraries it needs and
-the `eng`/`tur`/`osd` language data, then checks that the copy runs on its own. Use
+the `eng`/`tur`/`osd` language data, then checks that the copy runs on its own. It also generates
+the third-party license notices; in CI the build fails on any unlicensed or copyleft component. Use
 `--no-tesseract` to build without OCR, and `--skip-package` to produce only the PyInstaller folder.
 
 ## 🚀 Releasing

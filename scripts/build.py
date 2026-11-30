@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 BUILD = ROOT / "build"
 APP_NAME = "We Hate PDF"
-TESSDATA_URL = "https://github.com/tesseract-ocr/tessdata_fast/raw/main/{lang}.traineddata"
+# Standard (integerised "best") models: the same data Linux distributions ship.
+TESSDATA_URL = "https://github.com/tesseract-ocr/tessdata/raw/main/{lang}.traineddata"
 OCR_LANGUAGES = ("eng", "tur", "osd")
 PDF_TTF_URL = "https://github.com/tesseract-ocr/tesseract/raw/main/tessdata/pdf.ttf"
 APPIMAGETOOL_URL = (
@@ -74,6 +75,8 @@ def pyinstaller() -> None:
 #   build/tesseract/*.dll | lib/*     its shared libraries
 #   build/tesseract/tessdata/         eng, tur, osd + pdf.ttf
 LIBRARY_SOURCES: dict[str, str] = {}  # bundled library name -> original system path
+VCPKG_COMPONENTS: list = []  # components statically linked into a vcpkg-built tesseract
+COVERED_FILES: set[str] = set()  # bundled files already accounted for by VCPKG_COMPONENTS
 GLIBC_LIBS = {
     "libc.so", "libm.so", "libdl.so", "libpthread.so", "librt.so", "ld-linux",
     "linux-vdso", "libresolv.so", "libutil.so",
@@ -81,6 +84,8 @@ GLIBC_LIBS = {
 
 
 def find_tesseract_exe() -> Path | None:
+    if env("TESSERACT_EXE"):
+        return Path(env("TESSERACT_EXE")).resolve()
     if sys.platform == "win32":
         for root in (env("TESSERACT_DIR"), env("PROGRAMFILES"), r"C:\Program Files"):
             if not root:
@@ -140,6 +145,7 @@ def copy_linux_libraries(exe: Path, lib_dir: Path) -> None:
 
 def macos_library_sources(exe: Path) -> None:
     """Remember which Homebrew dylib each bundled library came from (for licenses)."""
+    LIBRARY_SOURCES[exe.name] = str(exe.resolve())  # the program itself belongs to its keg too
     pending, seen = [exe], set()
     while pending:
         binary = pending.pop()
@@ -175,7 +181,9 @@ def prepare_tesseract() -> None:
             raise SystemExit(message)  # release builds must contain the engine
         print(f"! {message}")
         return
-    source_data = installed_tessdata(exe)
+    vcpkg_dir = env("VCPKG_INSTALLED_DIR")
+    # A vcpkg-built engine ships no language data; download the standard models instead.
+    source_data = None if vcpkg_dir else installed_tessdata(exe)
     target.mkdir(parents=True)
     program = target / exe.name
     shutil.copy2(exe, program)
@@ -209,6 +217,14 @@ def prepare_tesseract() -> None:
         print("Downloading pdf.ttf…")
         urllib.request.urlretrieve(PDF_TTF_URL, tessdata / "pdf.ttf")
 
+    if vcpkg_dir:
+        sys.path.insert(0, str(ROOT / "src"))
+        from we_hate_pdf.third_party import vcpkg_components
+
+        VCPKG_COMPONENTS[:] = vcpkg_components(Path(vcpkg_dir))
+        COVERED_FILES.add(program.name)
+        print("vcpkg components: " + ", ".join(item.name for item in VCPKG_COMPONENTS))
+
     # Fail early if the copied engine cannot start on its own.
     probe_env = {**os.environ, "TESSDATA_PREFIX": str(tessdata)}
     if sys.platform.startswith("linux"):
@@ -231,7 +247,7 @@ def prepare_third_party_notices() -> None:
     bundle = BUILD / "tesseract"
     library_files = [
         path.name for path in bundle.rglob("*")
-        if path.is_file() and "tessdata" not in path.parts
+        if path.is_file() and "tessdata" not in path.parts and path.name not in COVERED_FILES
     ] if bundle.is_dir() else []
     license_files = {}
     for name, source in LIBRARY_SOURCES.items():
@@ -242,7 +258,9 @@ def prepare_third_party_notices() -> None:
         if found:
             license_files[name] = found
     # Release builds must account for every component; local builds only warn.
-    inventory = third_party.build_inventory(library_files, license_files, strict=bool(env("CI")))
+    inventory = third_party.build_inventory(
+        library_files, license_files, strict=bool(env("CI")), extra_components=VCPKG_COMPONENTS
+    )
     output = BUILD / "third_party"
     shutil.rmtree(output, ignore_errors=True)
     _json_path, text_path = third_party.write_inventory(output, inventory)

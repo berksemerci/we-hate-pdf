@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 30 November 2026 · applies to We Hate PDF 1.1.2 and later_
+_Last updated: 30 November 2026 · applies to We Hate PDF 1.1.3 and later_
 
 We Hate PDF is a desktop application that works entirely on your own computer. This policy
 explains what the app does — and does not do — with your data.

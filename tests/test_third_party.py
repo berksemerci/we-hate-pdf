@@ -38,7 +38,7 @@ def test_unknown_library_fails_strict_inventory():
 
 
 def test_python_dependencies_all_have_license_texts():
-    inventory = third_party.build_inventory(WINDOWS_TESSERACT_LIBS, strict=True)
+    inventory = third_party.build_inventory(["libtesseract-5.dll"], strict=True)
     python = [c for c in inventory["components"] if c["kind"] == "python"]
     assert python, "no python packages found"
     assert all(component["texts"] for component in python)
@@ -71,3 +71,46 @@ def test_platform_packages_without_license_files_are_covered():
     assert license_name == "LGPL-3.0-only"
     assert texts == ["LGPL-3.0-only", "GPL-3.0-only"]
     assert third_party.python_override("requests") is None
+
+
+def test_copyleft_gate_rejects_the_old_windows_ocr_libraries():
+    try:
+        third_party.build_inventory(WINDOWS_TESSERACT_LIBS, strict=True)
+    except third_party.InventoryError as error:
+        message = str(error)
+        assert "JBIG-KIT" in message and "GNU libiconv" in message
+        assert "GCC runtime" not in message  # covered by the runtime library exception
+    else:
+        raise AssertionError("copyleft libraries were accepted")
+
+
+def test_copyleft_gate_platform_rules():
+    qt = third_party.Component("Qt 6 (including Qt WebEngine / Chromium)", "LGPL-3.0-only")
+    nettle = third_party.Component("libnettle8 3.7.3", "see copyright file",
+                                   note="Debian/Ubuntu package libnettle8; source: …")
+    stdcpp = third_party.Component("libstdc++6 12.3.0", "see copyright file",
+                                   note="Debian/Ubuntu package libstdc++6; source: …")
+    assert third_party.copyleft_violations([qt, stdcpp], "linux") == []
+    assert third_party.copyleft_violations([qt], "win32") != []
+    assert third_party.copyleft_violations([nettle], "linux") != []
+
+
+def test_vcpkg_components_read_copyright_and_spdx(tmp_path):
+    import json
+
+    for port, version, license_name in [("tesseract", "5.5.4", "Apache-2.0"),
+                                        ("leptonica", "1.87.0", "NOASSERTION")]:
+        folder = tmp_path / "share" / port
+        folder.mkdir(parents=True)
+        (folder / "copyright").write_text(f"{port} copyright text", encoding="utf-8")
+        (folder / "vcpkg.spdx.json").write_text(json.dumps({"packages": [
+            {"versionInfo": version, "licenseConcluded": license_name}]}), encoding="utf-8")
+    (tmp_path / "share" / "vcpkg-cmake").mkdir()
+    (tmp_path / "share" / "vcpkg-cmake" / "copyright").write_text("x", encoding="utf-8")
+
+    components = {c.name: c for c in third_party.vcpkg_components(tmp_path)}
+    assert set(components) == {"Tesseract OCR (tesseract)", "Leptonica (leptonica)"}
+    assert components["Tesseract OCR (tesseract)"].license == "Apache-2.0"
+    assert components["Leptonica (leptonica)"].license == "BSD-2-Clause"  # from the mapping
+    assert components["Leptonica (leptonica)"].version == "1.87.0"
+    assert third_party.copyleft_violations(list(components.values()), "win32") == []

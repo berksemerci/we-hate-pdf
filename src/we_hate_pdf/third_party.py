@@ -303,17 +303,37 @@ def platform_components(target: str = sys.platform) -> list[Component]:
                  "the Microsoft Visual C++ Redistributable license terms.",
         ))
     if target.startswith("linux"):
-        components.append(Component(
-            "Qt 6 (including Qt WebEngine / Chromium)", "LGPL-3.0-only",
-            url="https://www.qt.io/", kind="native",
-            note="Used through Qt for Python (PySide6) as separate shared libraries that you "
-                 "may replace with your own builds (extract the AppImage with "
-                 "--appimage-extract). Qt source code: https://download.qt.io/official_releases/qt/"
-                 " — Qt for Python: https://download.qt.io/official_releases/QtForPython/. "
-                 "Chromium third-party notices are included in the Qt WebEngine resources.",
-            texts=[spdx_text("LGPL-3.0-only"), spdx_text("GPL-3.0-only")],
-        ))
+        components.append(qt_component())
     return components
+
+
+def qt_component() -> Component:
+    """Qt as shipped inside PySide6, with links to the exact-version source code."""
+    try:
+        version = distribution("PySide6").version
+    except PackageNotFoundError:
+        version = ""
+    if version:
+        major_minor = ".".join(version.split(".")[:2])
+        sources = (
+            f"Corresponding source code for this exact version — Qt {version}: "
+            f"https://download.qt.io/official_releases/qt/{major_minor}/{version}/single/ ; "
+            f"Qt for Python {version}: "
+            "https://download.qt.io/official_releases/QtForPython/pyside6/"
+            f"PySide6-{version}-src/ ; "
+            f"archive mirror: https://download.qt.io/archive/qt/{major_minor}/{version}/single/"
+        )
+    else:
+        sources = "Source code: https://download.qt.io/official_releases/qt/"
+    return Component(
+        "Qt 6 (including Qt WebEngine / Chromium)", "LGPL-3.0-only", version,
+        url="https://www.qt.io/", kind="native",
+        note="Used through Qt for Python (PySide6) as separate, unmodified shared libraries "
+             "that you may replace with your own builds (extract the AppImage with "
+             "--appimage-extract). " + sources + ". Chromium third-party notices are "
+             "included in the Qt WebEngine resources.",
+        texts=[spdx_text("LGPL-3.0-only"), spdx_text("GPL-3.0-only")],
+    )
 
 
 # ───────────── Inventory ─────────────
@@ -350,14 +370,88 @@ def native_library_components(
     return sorted(grouped.values(), key=lambda item: item.name.lower()), unknown
 
 
+# Copyleft components allowed in a package. Everything else under GPL/LGPL fails a
+# strict (release) build, so the Windows and macOS packages stay free of them and
+# no third-party source archive has to be published.
+COPYLEFT_ALLOWED = {
+    "all": [r"^PyInstaller bootloader", r"^GCC runtime libraries"],
+    "linux": [r"^Qt 6 ", r"^PySide6", r"^shiboken6", r"^libstdc\+\+6", r"^libgcc-s1"],
+}
+# On Linux, system libraries are identified by their Ubuntu package; only these may ship.
+LINUX_SYSTEM_PACKAGES = [r"^libstdc\+\+6\b", r"^libgcc-s1\b"]
+
+
+def copyleft_violations(components: list[Component], target: str = sys.platform) -> list[str]:
+    allowed = COPYLEFT_ALLOWED["all"] + (
+        COPYLEFT_ALLOWED["linux"] if target.startswith("linux") else []
+    )
+    problems = []
+    for component in components:
+        if any(re.search(pattern, component.name) for pattern in allowed):
+            continue
+        if "GPL" in component.license.upper():
+            problems.append(f"{component.name} ({component.license})")
+        elif (
+            target.startswith("linux")
+            and "Debian/Ubuntu package" in component.note
+            and not any(re.search(pattern, component.name) for pattern in LINUX_SYSTEM_PACKAGES)
+        ):
+            problems.append(f"{component.name} (unexpected system library)")
+    return problems
+
+
+def vcpkg_components(installed_dir: Path) -> list[Component]:
+    """Components built from source with vcpkg, with their copyright files and versions."""
+    components = []
+    share = Path(installed_dir) / "share"
+    for port_dir in sorted(share.iterdir()) if share.is_dir() else []:
+        copyright_file = port_dir / "copyright"
+        if port_dir.name.startswith("vcpkg-") or not copyright_file.is_file():
+            continue
+        version, license_name = "", ""
+        spdx_file = port_dir / "vcpkg.spdx.json"
+        if spdx_file.is_file():
+            try:
+                package = json.loads(spdx_file.read_text(encoding="utf-8"))["packages"][0]
+                version = package.get("versionInfo", "")
+                for key in ("licenseConcluded", "licenseDeclared"):
+                    value = package.get(key, "")
+                    if value and value != "NOASSERTION":
+                        license_name = value
+                        break
+            except (KeyError, IndexError, ValueError):
+                pass
+        info = match_library(port_dir.name) or match_library(f"lib{port_dir.name}")
+        components.append(Component(
+            name=f"{info['name'] if info else port_dir.name} ({port_dir.name})",
+            license=license_name or (info["license"] if info else "see copyright file"),
+            version=version.split("#")[0],
+            url=info["url"] if info else f"https://vcpkg.io/en/package/{port_dir.name}",
+            kind="native",
+            note="Built from source with vcpkg and linked into the bundled tesseract program.",
+            texts=[{"title": "copyright",
+                    "text": copyright_file.read_text(encoding="utf-8", errors="replace")}],
+        ))
+    return components
+
+
 def build_inventory(
     library_files: list[str] | None = None,
     license_files: dict[str, dict] | None = None,
     strict: bool = False,
+    extra_components: list[Component] | None = None,
 ) -> dict:
     python = [python_component(dist) for dist in python_closure()]
     natives, unknown = native_library_components(library_files or [], license_files)
+    natives = sorted(natives + list(extra_components or []), key=lambda item: item.name.lower())
     missing = [item.name for item in python if not item.texts]
+    if strict:
+        violations = copyleft_violations(platform_components() + natives + python)
+        if violations:
+            raise InventoryError(
+                "GPL/LGPL components are not allowed in this package (their source code would "
+                "have to be published):\n" + "".join(f"  {item}\n" for item in violations)
+            )
     if strict and (unknown or missing):
         raise InventoryError(
             "Unlicensed third-party components:\n"
@@ -476,10 +570,12 @@ def homebrew_license(library_path: str) -> dict | None:
         for path in sorted(keg.iterdir())
         if path.is_file() and LICENSE_FILE_RE.search(path.name)
     ]
-    if not texts:
-        return None
     formula, version = match.group(1), match.group(2)
     info = match_library(Path(library_path).name)
+    if not texts and info:
+        texts = [spdx_text(identifier) for identifier in info["spdx"]]
+    if not texts:
+        return None
     return {
         "name": f"{info['name'] if info else formula} ({formula} {version})",
         "license": info["license"] if info else "see license file",

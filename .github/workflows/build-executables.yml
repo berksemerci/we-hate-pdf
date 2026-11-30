@@ -80,20 +80,52 @@ jobs:
             libfuse2 libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 \
             libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libnss3 \
-            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2 xvfb             tesseract-ocr tesseract-ocr-tur
+            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2 xvfb
 
       - name: Install Tesseract OCR (macOS)
         if: runner.os == 'macOS'
         run: brew install tesseract dylibbundler
 
-      - name: Install Inno Setup and Tesseract OCR
+      # Windows and Linux build Tesseract from source without its optional curl and
+      # libarchive features, so the package contains no GPL/LGPL libraries and no
+      # third-party source archive has to be published.
+      - name: Cache vcpkg binaries
+        if: runner.os != 'macOS'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('packaging/vcpkg/**') }}-tesseract-core-v1
+          restore-keys: vcpkg-${{ runner.os }}-
+
+      - name: Build Tesseract OCR with vcpkg
+        if: runner.os != 'macOS'
+        shell: bash
+        env:
+          VCPKG_DEFAULT_BINARY_CACHE: ${{ runner.temp }}/vcpkg-cache
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            triplet=whp-x64-windows; exe=tesseract.exe
+          else
+            triplet=whp-x64-linux; exe=tesseract
+          fi
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install "tesseract[core]" \
+            --triplet "$triplet" \
+            --overlay-triplets "$GITHUB_WORKSPACE/packaging/vcpkg/triplets" \
+            --x-install-root "$RUNNER_TEMP/vcpkg-installed" \
+            --clean-after-build
+          installed="$RUNNER_TEMP/vcpkg-installed/$triplet"
+          ls "$installed/share"
+          echo "VCPKG_INSTALLED_DIR=$installed" >> "$GITHUB_ENV"
+          echo "TESSERACT_EXE=$installed/tools/tesseract/$exe" >> "$GITHUB_ENV"
+
+      - name: Install Inno Setup
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
             choco install innosetup --no-progress -y
           }
-          choco install tesseract --no-progress -y
 
       - name: Prepare Windows signing certificate
         if: runner.os == 'Windows' && env.HAS_WINDOWS_CERTIFICATE == 'true'
@@ -160,7 +192,7 @@ jobs:
       - name: Smoke test (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get remove -y tesseract-ocr libtesseract4 > /dev/null  # prove the app uses its own copy
+          if command -v tesseract; then echo "system tesseract must not be installed"; exit 1; fi
           dist/we-hate-pdf/we-hate-pdf --no-browser --port 8765 &
           sleep 8
           curl --fail http://127.0.0.1:8765/api/health
