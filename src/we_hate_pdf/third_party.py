@@ -1,0 +1,476 @@
+"""Inventory of third-party software shipped with We Hate PDF, with license texts.
+
+The build (``scripts/build.py``) writes the inventory for the exact platform
+package being built; the app shows it under About → Open source licenses.
+When running from source, the inventory is computed live from the installed
+Python packages plus the curated native components below.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from dataclasses import asdict, dataclass, field
+from importlib.metadata import PackageNotFoundError, distribution
+from pathlib import Path
+
+from . import __version__
+
+LICENSE_DIR = Path(__file__).parent / "licenses"
+BUNDLED_INVENTORY = Path(__file__).parent / "third_party" / "third_party.json"
+APP_DIST = "we-hate-pdf"
+LICENSE_FILE_RE = re.compile(r"(licen[cs]e|copying|notice|authors|copyright)", re.I)
+
+
+@dataclass
+class Component:
+    name: str
+    license: str
+    version: str = ""
+    url: str = ""
+    kind: str = "python"  # python | native
+    files: list[str] = field(default_factory=list)  # bundled file names (native)
+    note: str = ""
+    texts: list[dict[str, str]] = field(default_factory=list)  # {"title", "text"}
+
+
+class InventoryError(RuntimeError):
+    pass
+
+
+def spdx_text(identifier: str) -> dict[str, str]:
+    """Reference to a standard license text; the text itself is stored once per inventory."""
+    if not (LICENSE_DIR / f"{identifier}.txt").is_file():
+        raise InventoryError(f"Missing standard license text: {identifier}")
+    return {"title": f"{identifier} license text", "spdx": identifier}
+
+
+def standard_text(identifier: str) -> str:
+    return (LICENSE_DIR / f"{identifier}.txt").read_text(encoding="utf-8")
+
+
+# ───────────── Python packages ─────────────
+
+def _normal(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def python_closure(root: str = APP_DIST) -> list:
+    """Installed distributions the app depends on (respecting markers and extras)."""
+    from packaging.requirements import Requirement
+
+    found: dict[str, object] = {}
+    visited: set[tuple[str, tuple[str, ...]]] = set()
+
+    def walk(name: str, extras: tuple[str, ...] = ()) -> None:
+        key = (_normal(name), tuple(sorted(extras)))
+        if key in visited:
+            return
+        visited.add(key)
+        try:
+            dist = distribution(name)
+        except PackageNotFoundError:
+            return
+        found[_normal(name)] = dist
+        for raw in dist.requires or []:
+            requirement = Requirement(raw)
+            if requirement.marker is not None and not any(
+                requirement.marker.evaluate({"extra": extra}) for extra in (*extras, "")
+            ):
+                continue
+            walk(requirement.name, tuple(requirement.extras))
+
+    walk(root)
+    found.pop(_normal(root), None)
+    return [found[key] for key in sorted(found)]
+
+
+# Packages whose wheels ship no license file: (SPDX id, copyright line)
+PYTHON_OVERRIDES = {
+    # Author and license taken from the package metadata (PyPI: proxy_tools 0.1.0).
+    "proxy-tools": ("MIT", "Copyright (c) Jonathan Tushman"),
+}
+
+
+# Packages that ship a license file but no license field in their metadata.
+LICENSE_NAMES = {"clr-loader": "MIT"}
+
+
+def python_component(dist) -> Component:
+    name = dist.metadata["Name"]
+    license_name = (
+        dist.metadata.get("License-Expression")
+        or next(iter((dist.metadata.get("License") or "").splitlines()), "")
+        or ", ".join(
+            classifier.split("::")[-1].strip()
+            for classifier in dist.metadata.get_all("Classifier") or []
+            if classifier.startswith("License ::")
+        )
+    )
+    urls = dist.metadata.get_all("Project-URL") or []
+    labelled = {
+        label.strip().lower(): link.strip()
+        for label, _, link in (entry.partition(",") for entry in urls) if link
+    }
+    url = dist.metadata.get("Home-page") or next(
+        (labelled[key] for key in ("homepage", "home", "source", "source code", "repository",
+                                   "github", "documentation") if key in labelled),
+        next(iter(labelled.values()), ""),
+    )
+    texts = []
+    for file in dist.files or []:
+        path = str(file)
+        if ".dist-info" in path and (
+            LICENSE_FILE_RE.search(Path(path).name) or "/licenses/" in path.replace("\\", "/")
+        ):
+            try:
+                text = Path(dist.locate_file(file)).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            texts.append({"title": Path(path).name, "text": text})
+    license_name = license_name or LICENSE_NAMES.get(_normal(name), "")
+    override = PYTHON_OVERRIDES.get(_normal(name))
+    if not texts and override:
+        license_name = license_name or override[0]
+        texts.append({"title": "Copyright", "text": override[1]})
+        texts.append(spdx_text(override[0]))
+    return Component(
+        name=name,
+        version=dist.version,
+        license=license_name.strip()[:120] or "UNKNOWN",
+        url=url,
+        texts=texts,
+    )
+
+
+# ───────────── Native components ─────────────
+
+def _native(name, license_name, url, spdx_ids, note=""):
+    return {"name": name, "license": license_name, "url": url, "spdx": spdx_ids, "note": note}
+
+
+SOURCE_NOTE = (
+    "Distributed as an unmodified, separately loadable library. The complete corresponding "
+    "source code is available from the project URL; on request we will also provide it "
+    "for at least three years from the release date (see THIRD_PARTY_NOTICES)."
+)
+
+# Library file name patterns → component. Used on Windows (and as a fallback elsewhere).
+NATIVE_LIBRARIES: list[tuple[str, dict]] = [
+    (r"^(lib)?tesseract", _native("Tesseract OCR", "Apache-2.0",
+     "https://github.com/tesseract-ocr/tesseract", ["Apache-2.0"])),
+    (r"^(lib)?lept", _native("Leptonica", "BSD-2-Clause",
+     "http://www.leptonica.org/", ["BSD-2-Clause"])),
+    (r"^lib[Ll]erc", _native("LERC", "Apache-2.0", "https://github.com/Esri/lerc", ["Apache-2.0"])),
+    (r"^libarchive", _native("libarchive", "BSD-2-Clause",
+     "https://www.libarchive.org/", ["BSD-2-Clause"])),
+    (r"^libb2", _native("libb2 (BLAKE2)", "CC0-1.0", "https://github.com/BLAKE2/libb2",
+     ["CC0-1.0"])),
+    (r"^libbrotli", _native("Brotli", "MIT", "https://github.com/google/brotli", ["MIT"])),
+    (r"^libbz2", _native("bzip2", "bzip2-1.0.6", "https://sourceware.org/bzip2/",
+     ["bzip2-1.0.6"])),
+    (r"^libcurl", _native("curl", "curl", "https://curl.se/", ["curl"])),
+    (r"^libdeflate", _native("libdeflate", "MIT", "https://github.com/ebiggers/libdeflate",
+     ["MIT"])),
+    (r"^libexpat", _native("Expat", "MIT", "https://libexpat.github.io/", ["MIT"])),
+    (r"^lib(gcc_s|stdc\+\+|gomp|quadmath|atomic)", _native(
+        "GCC runtime libraries", "GPL-3.0-or-later WITH GCC-exception-3.1",
+        "https://gcc.gnu.org/", ["GPL-3.0-only", "GCC-exception-3.1"],
+        "Covered by the GCC Runtime Library Exception.")),
+    (r"^libgif", _native("GIFLIB", "MIT", "https://giflib.sourceforge.net/", ["MIT"])),
+    (r"^lib(iconv|charset)", _native("GNU libiconv", "LGPL-2.1-or-later",
+     "https://www.gnu.org/software/libiconv/", ["LGPL-2.1-only"], SOURCE_NOTE)),
+    (r"^libidn2", _native("GNU Libidn2", "LGPL-3.0-or-later",
+     "https://www.gnu.org/software/libidn/", ["LGPL-3.0-only", "GPL-3.0-only"], SOURCE_NOTE)),
+    (r"^libintl", _native("GNU gettext runtime (libintl)", "LGPL-2.1-or-later",
+     "https://www.gnu.org/software/gettext/", ["LGPL-2.1-only"], SOURCE_NOTE)),
+    (r"^libjbig", _native("JBIG-KIT", "GPL-2.0-or-later",
+     "https://www.cl.cam.ac.uk/~mgk25/jbigkit/", ["GPL-2.0-only"], SOURCE_NOTE)),
+    (r"^(lib)?(turbo)?jpeg", _native("libjpeg-turbo", "IJG AND BSD-3-Clause AND Zlib",
+     "https://libjpeg-turbo.org/", ["IJG", "BSD-3-Clause", "Zlib"])),
+    (r"^liblz4", _native("LZ4", "BSD-2-Clause", "https://lz4.org/", ["BSD-2-Clause"])),
+    (r"^liblzma", _native("XZ Utils (liblzma)", "0BSD", "https://tukaani.org/xz/", ["0BSD"])),
+    (r"^libopenjp2", _native("OpenJPEG", "BSD-2-Clause", "https://www.openjpeg.org/",
+     ["BSD-2-Clause"])),
+    (r"^libpng", _native("libpng", "libpng-2.0", "http://www.libpng.org/", ["libpng-2.0"])),
+    (r"^libpsl", _native("libpsl", "MIT", "https://github.com/rockdaboot/libpsl", ["MIT"])),
+    (r"^lib(webp|sharpyuv)", _native("libwebp", "BSD-3-Clause",
+     "https://chromium.googlesource.com/webm/libwebp", ["BSD-3-Clause"])),
+    (r"^libssh2", _native("libssh2", "BSD-3-Clause", "https://libssh2.org/", ["BSD-3-Clause"])),
+    (r"^libtiff", _native("LibTIFF", "libtiff", "https://libtiff.gitlab.io/libtiff/", ["libtiff"])),
+    (r"^libunistring", _native("GNU libunistring", "LGPL-3.0-or-later",
+     "https://www.gnu.org/software/libunistring/", ["LGPL-3.0-only", "GPL-3.0-only"],
+     SOURCE_NOTE)),
+    (r"^libwinpthread", _native("MinGW-w64 winpthreads", "MIT AND BSD-3-Clause",
+     "https://www.mingw-w64.org/", ["MIT", "BSD-3-Clause"])),
+    (r"^libzstd", _native("Zstandard", "BSD-3-Clause", "https://facebook.github.io/zstd/",
+     ["BSD-3-Clause"])),
+    (r"^(zlib|libz\.)", _native("zlib", "Zlib", "https://zlib.net/", ["Zlib"])),
+    (r"^lib(ssl|crypto)", _native("OpenSSL", "Apache-2.0", "https://www.openssl.org/",
+     ["Apache-2.0"])),
+    (r"^(lib)?icu", _native("ICU", "Unicode-3.0", "https://icu.unicode.org/", ["Unicode-3.0"])),
+    (r"^libffi", _native("libffi", "MIT", "https://sourceware.org/libffi/", ["MIT"])),
+    (r"^libxml2", _native("libxml2", "MIT", "https://gitlab.gnome.org/GNOME/libxml2", ["MIT"])),
+]
+
+
+def match_library(file_name: str) -> dict | None:
+    for pattern, info in NATIVE_LIBRARIES:
+        if re.search(pattern, file_name, re.I):
+            return info
+    return None
+
+
+def _component_from(info: dict, files: list[str] | None = None) -> Component:
+    return Component(
+        name=info["name"],
+        license=info["license"],
+        url=info["url"],
+        kind="native",
+        files=sorted(files or []),
+        note=info.get("note", ""),
+        texts=[spdx_text(identifier) for identifier in info["spdx"]],
+    )
+
+
+def python_runtime() -> Component:
+    candidates = [
+        Path(sys.base_prefix) / "LICENSE.txt",
+        Path(sys.base_prefix) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}"
+        / "LICENSE.txt",
+    ]
+    for path in candidates:
+        if path.is_file():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            return Component(
+                "Python", "PSF-2.0", f"{sys.version_info[0]}.{sys.version_info[1]}."
+                f"{sys.version_info[2]}", "https://www.python.org/", "native",
+                note="Includes the licenses of libraries bundled with Python "
+                     "(OpenSSL, libffi, zlib, expat, …).",
+                texts=[{"title": "Python LICENSE", "text": text}],
+            )
+    return Component("Python", "PSF-2.0", sys.version.split()[0], "https://www.python.org/",
+                     "native", texts=[spdx_text("PSF-2.0")])
+
+
+def platform_components(target: str = sys.platform) -> list[Component]:
+    """Native pieces that are always part of a package on the given platform."""
+    components = [python_runtime()]
+    try:
+        installer = distribution("pyinstaller")
+        texts = [
+            {"title": Path(str(file)).name,
+             "text": Path(installer.locate_file(file)).read_text(encoding="utf-8")}
+            for file in installer.files or []
+            if ".dist-info" in str(file) and LICENSE_FILE_RE.search(Path(str(file)).name)
+        ]
+        components.append(Component(
+            "PyInstaller bootloader", "GPL-2.0-or-later WITH Bootloader-exception",
+            installer.version, "https://pyinstaller.org/", "native",
+            note="The bootloader exception allows distributing the bundled app under any license.",
+            texts=texts,
+        ))
+    except PackageNotFoundError:
+        pass
+    if target == "win32":
+        components.append(Component(
+            "Microsoft Edge WebView2 SDK (loader and .NET interop)", "BSD-3-Clause",
+            url="https://developer.microsoft.com/microsoft-edge/webview2/", kind="native",
+            note="Copyright (C) Microsoft Corporation. The WebView2 runtime itself is part "
+                 "of Windows and is not distributed with this app.",
+            texts=[spdx_text("BSD-3-Clause")],
+        ))
+        components.append(Component(
+            "Microsoft Visual C++ Runtime / Universal CRT", "LicenseRef-Microsoft-Redistributable",
+            url="https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
+            kind="native",
+            note="VCRUNTIME140*.dll, ucrtbase.dll and api-ms-win-*.dll are redistributed under "
+                 "the Microsoft Visual C++ Redistributable license terms.",
+        ))
+    if target.startswith("linux"):
+        components.append(Component(
+            "Qt 6 (including Qt WebEngine / Chromium)", "LGPL-3.0-only",
+            url="https://www.qt.io/", kind="native",
+            note="Used through Qt for Python (PySide6) as separate shared libraries that you "
+                 "may replace with your own builds (extract the AppImage with "
+                 "--appimage-extract). Qt source code: https://download.qt.io/official_releases/qt/"
+                 " — Qt for Python: https://download.qt.io/official_releases/QtForPython/. "
+                 "Chromium third-party notices are included in the Qt WebEngine resources.",
+            texts=[spdx_text("LGPL-3.0-only"), spdx_text("GPL-3.0-only")],
+        ))
+    return components
+
+
+# ───────────── Inventory ─────────────
+
+def native_library_components(
+    library_files: list[str],
+    license_files: dict[str, dict] | None = None,
+) -> tuple[list[Component], list[str]]:
+    """Group bundled native libraries into components.
+
+    ``license_files`` maps a library file name to a component found by the
+    build from the system package manager ({"name", "license", "url", "texts"}).
+    Returns (components, unknown file names).
+    """
+    grouped: dict[str, Component] = {}
+    unknown: list[str] = []
+    for file_name in sorted(set(library_files)):
+        known = (license_files or {}).get(file_name)
+        if known:
+            component = grouped.setdefault(known["name"], Component(
+                name=known["name"], license=known.get("license", ""), url=known.get("url", ""),
+                kind="native", note=known.get("note", ""), texts=known["texts"],
+            ))
+            component.files.append(file_name)
+            continue
+        info = match_library(file_name)
+        if info is None:
+            unknown.append(file_name)
+            continue
+        component = grouped.setdefault(info["name"], _component_from(info))
+        component.files.append(file_name)
+    for component in grouped.values():
+        component.files.sort()
+    return sorted(grouped.values(), key=lambda item: item.name.lower()), unknown
+
+
+def build_inventory(
+    library_files: list[str] | None = None,
+    license_files: dict[str, dict] | None = None,
+    strict: bool = False,
+) -> dict:
+    python = [python_component(dist) for dist in python_closure()]
+    natives, unknown = native_library_components(library_files or [], license_files)
+    missing = [item.name for item in python if not item.texts]
+    if strict and (unknown or missing):
+        raise InventoryError(
+            "Unlicensed third-party components:\n"
+            + "".join(f"  native library: {name}\n" for name in unknown)
+            + "".join(f"  python package: {name}\n" for name in missing)
+            + "Add them to NATIVE_LIBRARIES / PYTHON_OVERRIDES in we_hate_pdf/third_party.py."
+        )
+    components = [asdict(component) for component in platform_components() + natives + python]
+    used = sorted({
+        text["spdx"] for component in components for text in component["texts"] if "spdx" in text
+    })
+    return {
+        "app": {"name": "We Hate PDF", "version": __version__, "license": "MIT"},
+        "platform": sys.platform,
+        "components": components,
+        "standard_texts": {identifier: standard_text(identifier) for identifier in used},
+    }
+
+
+def notices_text(inventory: dict) -> str:
+    """Plain-text THIRD_PARTY_NOTICES for the package."""
+    app = inventory["app"]
+    lines = [
+        f"{app['name']} {app['version']} — third-party software notices ({inventory['platform']})",
+        "=" * 78,
+        "",
+        f"{app['name']} is licensed under the MIT License. It includes the following",
+        "third-party software, each under its own license as reproduced below.",
+        "",
+        "Source code for components under the GNU LGPL/GPL is available from the URLs",
+        "listed for each component. On request (open an issue at",
+        "https://github.com/berksemerci/we-hate-pdf/issues) we will provide the complete",
+        "corresponding source code for at least three years from the release date.",
+        "",
+    ]
+    for component in inventory["components"]:
+        version = f" {component['version']}" if component["version"] else ""
+        lines.append(f"- {component['name']}{version} — {component['license']}")
+    for component in inventory["components"]:
+        version = f" {component['version']}" if component["version"] else ""
+        lines += ["", "", "#" * 78, f"# {component['name']}{version}", "#" * 78, ""]
+        lines.append(f"License: {component['license']}")
+        if component["url"]:
+            lines.append(f"Homepage: {component['url']}")
+        if component["files"]:
+            lines.append("Files: " + ", ".join(component["files"]))
+        if component["note"]:
+            lines.append(component["note"])
+        for text in component["texts"]:
+            if "spdx" in text:
+                lines.append(f"License text: see “{text['spdx']}” in the appendix below.")
+            else:
+                lines += ["", f"--- {text['title']} ---", text["text"].rstrip()]
+    lines += ["", "", "=" * 78, "Appendix: standard license texts", "=" * 78]
+    for identifier, text in inventory.get("standard_texts", {}).items():
+        lines += ["", "", "#" * 78, f"# {identifier}", "#" * 78, "", text.rstrip()]
+    return "\n".join(lines) + "\n"
+
+
+def write_inventory(output_dir: Path, inventory: dict) -> tuple[Path, Path]:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    json_path = output_dir / "third_party.json"
+    text_path = output_dir / "THIRD_PARTY_NOTICES.txt"
+    json_path.write_text(json.dumps(inventory, ensure_ascii=False), encoding="utf-8")
+    text_path.write_text(notices_text(inventory), encoding="utf-8")
+    return json_path, text_path
+
+
+def load_inventory() -> dict:
+    """The inventory written at build time, or a live one when running from source."""
+    if BUNDLED_INVENTORY.is_file():
+        return json.loads(BUNDLED_INVENTORY.read_text(encoding="utf-8"))
+    return build_inventory()
+
+
+# ───────────── System package lookups used by the build ─────────────
+
+def debian_copyright(library_path: str) -> dict | None:
+    """Find the Debian/Ubuntu package that owns a library and read its copyright file."""
+    try:
+        owner = subprocess.run(
+            ["dpkg", "-S", str(Path(library_path).resolve())],
+            capture_output=True, text=True, check=False,
+        ).stdout
+    except OSError:
+        return None
+    match = re.match(r"([^:\s]+)", owner or "")
+    if not match:
+        return None
+    package = match.group(1)
+    copyright_file = Path("/usr/share/doc") / package / "copyright"
+    if not copyright_file.is_file():
+        return None
+    version = subprocess.run(
+        ["dpkg-query", "-W", "-f=${Version}", package], capture_output=True, text=True,
+        check=False,
+    ).stdout.strip()
+    return {
+        "name": f"{package} {version}".strip(),
+        "license": "see copyright file",
+        "url": f"https://packages.ubuntu.com/search?keywords={package}",
+        "note": f"Debian/Ubuntu package {package}; source: apt-get source {package}.",
+        "texts": [{"title": "copyright",
+                   "text": copyright_file.read_text(encoding="utf-8", errors="replace")}],
+    }
+
+
+def homebrew_license(library_path: str) -> dict | None:
+    """Read license files from the Homebrew keg that provided a dylib."""
+    match = re.search(r"/Cellar/([^/]+)/([^/]+)/", str(Path(library_path).resolve()))
+    if not match:
+        return None
+    keg = Path(str(Path(library_path).resolve())[: match.end()])
+    texts = [
+        {"title": path.name, "text": path.read_text(encoding="utf-8", errors="replace")}
+        for path in sorted(keg.iterdir())
+        if path.is_file() and LICENSE_FILE_RE.search(path.name)
+    ]
+    if not texts:
+        return None
+    formula, version = match.group(1), match.group(2)
+    info = match_library(Path(library_path).name)
+    return {
+        "name": f"{info['name'] if info else formula} ({formula} {version})",
+        "license": info["license"] if info else "see license file",
+        "url": info["url"] if info else f"https://formulae.brew.sh/formula/{formula}",
+        "note": info.get("note", "") if info else "",
+        "texts": texts,
+    }

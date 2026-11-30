@@ -182,6 +182,7 @@ jobs:
             dist/*.dmg
             dist/*.AppImage
             dist/*.tar.gz
+            dist/*THIRD_PARTY_NOTICES.txt
 
   release:
     name: Publish GitHub release

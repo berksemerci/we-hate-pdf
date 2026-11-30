@@ -60,11 +60,16 @@
 
 - The back end listens on `127.0.0.1` only; other devices on the network cannot reach it
 - `Host` header validation protects against DNS-rebinding attacks
-- Documents are kept in memory only, never written to disk, and are gone when the app closes
+- Documents are kept in memory and are gone when the app closes; OCR's temporary page images are
+  deleted as soon as it finishes
 - Excel output is protected against formula injection
 - No external fonts, CDNs, analytics or telemetry
 - The only network request is the optional update check: it reads the latest version number from
   GitHub and sends no documents or personal data. Turn it off with *Check for updates* in the sidebar.
+  Details: [Privacy Policy](PRIVACY.md)
+- Every package ships the licenses of all bundled third-party software
+  ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)); they are also shown in the app under
+  **About → Open source licenses**
 
 ## 📦 Download and install
 

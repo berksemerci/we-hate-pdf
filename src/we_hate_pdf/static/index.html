@@ -87,6 +87,7 @@
           </div>
           <label class="check-row"><input id="update-toggle" type="checkbox" checked /><span data-i18n="updates.toggle">Güncellemeleri denetle</span></label>
           <div class="foot-switches">
+            <button type="button" id="about-open" class="about-button" data-i18n-title="about.open" data-i18n-aria="about.open"><svg class="i"><use href="#i-info" /></svg></button>
             <div class="lang-switch" role="radiogroup" data-i18n-aria="lang.label">
               <button type="button" data-lang-choice="tr" role="radio" aria-checked="true">TR</button>
               <button type="button" data-lang-choice="en" role="radio" aria-checked="false">EN</button>
@@ -303,6 +304,42 @@
         </form>
       </main>
     </div>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <header class="about-head">
+        <img src="/static/favicon.svg" alt="" width="44" height="44" />
+        <div>
+          <h2 id="about-title">We Hate PDF</h2>
+          <p id="about-version"></p>
+        </div>
+        <button type="button" class="icon-button" id="about-close" data-i18n-aria="about.close" data-i18n-title="about.close"><svg class="i"><use href="#i-x" /></svg></button>
+      </header>
+      <div class="about-body">
+        <p data-i18n="about.tagline"></p>
+        <div class="about-links">
+          <a href="https://github.com/berksemerci/we-hate-pdf" target="_blank" rel="noopener"><svg class="i"><use href="#i-open" /></svg><span data-i18n="about.source"></span></a>
+          <a href="https://github.com/berksemerci/we-hate-pdf/blob/main/PRIVACY.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-shield" /></svg><span data-i18n="about.privacyLink"></span></a>
+          <a href="https://buymeacoffee.com/berksemerci" target="_blank" rel="noopener"><svg class="i"><use href="#i-coffee" /></svg><span data-i18n="donate.cta"></span></a>
+        </div>
+        <section class="about-section">
+          <h3 data-i18n="about.privacyTitle"></h3>
+          <p data-i18n="about.privacyBody"></p>
+        </section>
+        <section class="about-section">
+          <h3 data-i18n="about.licenseTitle"></h3>
+          <p data-i18n="about.licenseBody"></p>
+          <details class="license-item"><summary><b>We Hate PDF</b><em>MIT</em></summary><pre id="app-license"></pre></details>
+        </section>
+        <section class="about-section">
+          <div class="about-section-head">
+            <h3><span data-i18n="about.licenses"></span> <span id="licenses-count" class="count"></span></h3>
+            <input id="licenses-search" type="search" autocomplete="off" data-i18n-placeholder="about.search" />
+          </div>
+          <p class="muted" data-i18n="about.licensesHelp"></p>
+          <div id="licenses-list" class="licenses-list"><p class="muted" data-i18n="about.loading"></p></div>
+        </section>
+      </div>
+    </dialog>
 
     <div id="drop-overlay" class="drop-overlay" hidden>
       <div><svg class="i"><use href="#i-upload" /></svg><strong data-i18n="drop.overlay"></strong></div>

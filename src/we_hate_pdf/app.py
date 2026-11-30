@@ -20,6 +20,7 @@ from .ocr import find_tesseract, ocr_pdf, ocr_status
 from .pdf_service import compose_pdfs, compress_pdf, merge_pdfs, page_count, split_pdf
 from .preview import PDFIUM_LOCK, render_thumbnail
 from .store import MemoryStore
+from .third_party import load_inventory
 from .tools_service import (
     StampOptions,
     images_to_pdf,
@@ -152,6 +153,28 @@ async def home() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/api/licenses")
+async def licenses() -> JSONResponse:
+    """App license plus the third-party inventory (About -> Open source licenses)."""
+    inventory = await run_in_threadpool(_cached_inventory)
+    return JSONResponse(inventory, headers={"Cache-Control": "private, max-age=3600"})
+
+
+_inventory_cache: dict[str, object] = {}
+
+
+def _cached_inventory() -> dict[str, object]:
+    if "value" not in _inventory_cache:
+        inventory = dict(load_inventory())
+        here = Path(__file__)
+        for candidate in (here.parent / "LICENSE", here.parents[2] / "LICENSE"):
+            if candidate.is_file():
+                inventory["app_license"] = candidate.read_text(encoding="utf-8")
+                break
+        _inventory_cache["value"] = inventory
+    return _inventory_cache["value"]  # type: ignore[return-value]
+
+
 @app.get("/api/health")
 async def health() -> dict[str, object]:
     return {"status": "ok", "version": __version__, "desktop": bool(app.state.desktop)}
@@ -237,7 +260,7 @@ async def page_thumbnail(
     return Response(
         content=image,
         media_type="image/jpeg",
-        headers={"Cache-Control": "private, max-age=3600"},
+        headers={"Cache-Control": "no-store"},  # never persist page images
     )
 
 

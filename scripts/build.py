@@ -73,6 +73,7 @@ def pyinstaller() -> None:
 #   build/tesseract/tesseract(.exe)   program
 #   build/tesseract/*.dll | lib/*     its shared libraries
 #   build/tesseract/tessdata/         eng, tur, osd + pdf.ttf
+LIBRARY_SOURCES: dict[str, str] = {}  # bundled library name -> original system path
 GLIBC_LIBS = {
     "libc.so", "libm.so", "libdl.so", "libpthread.so", "librt.so", "ld-linux",
     "linux-vdso", "libresolv.so", "libutil.so",
@@ -134,6 +135,26 @@ def copy_linux_libraries(exe: Path, lib_dir: Path) -> None:
         if any(library.name.startswith(name) for name in GLIBC_LIBS):
             continue
         shutil.copy2(library.resolve(), lib_dir / library.name)
+        LIBRARY_SOURCES[library.name] = str(library)
+
+
+def macos_library_sources(exe: Path) -> None:
+    """Remember which Homebrew dylib each bundled library came from (for licenses)."""
+    pending, seen = [exe], set()
+    while pending:
+        binary = pending.pop()
+        output = subprocess.run(["otool", "-L", str(binary)], capture_output=True, text=True,
+                                check=False).stdout
+        for line in output.splitlines()[1:]:
+            path = line.strip().split(" (", 1)[0]
+            if not path or path.startswith(("/usr/lib/", "/System/")) or path in seen:
+                continue
+            seen.add(path)
+            resolved = Path(path).resolve()
+            if resolved.is_file():
+                LIBRARY_SOURCES[Path(path).name] = str(resolved)
+                LIBRARY_SOURCES[resolved.name] = str(resolved)
+                pending.append(resolved)
 
 
 def bundle_macos_libraries(exe: Path, lib_dir: Path) -> None:
@@ -167,6 +188,7 @@ def prepare_tesseract() -> None:
         lib_dir = target / "lib"
         lib_dir.mkdir()
         if sys.platform == "darwin":
+            macos_library_sources(exe)
             bundle_macos_libraries(program, lib_dir)
         else:
             copy_linux_libraries(exe, lib_dir)
@@ -199,6 +221,41 @@ def prepare_tesseract() -> None:
         raise SystemExit(f"Gömülü Tesseract çalışmadı:\n{probe.stdout}\n{probe.stderr}")
     size = sum(path.stat().st_size for path in target.rglob("*") if path.is_file())
     print(f"Bundled Tesseract from {exe} ({size / 1024 / 1024:.1f} MB)")
+
+
+def prepare_third_party_notices() -> None:
+    """Write the license inventory that is bundled into the app and published."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from we_hate_pdf import third_party
+
+    bundle = BUILD / "tesseract"
+    library_files = [
+        path.name for path in bundle.rglob("*")
+        if path.is_file() and "tessdata" not in path.parts
+    ] if bundle.is_dir() else []
+    license_files = {}
+    for name, source in LIBRARY_SOURCES.items():
+        found = (
+            third_party.debian_copyright(source) if sys.platform.startswith("linux")
+            else third_party.homebrew_license(source)
+        )
+        if found:
+            license_files[name] = found
+    # Release builds must account for every component; local builds only warn.
+    inventory = third_party.build_inventory(library_files, license_files, strict=bool(env("CI")))
+    output = BUILD / "third_party"
+    shutil.rmtree(output, ignore_errors=True)
+    _json_path, text_path = third_party.write_inventory(output, inventory)
+    print(f"Third-party notices: {len(inventory['components'])} components -> {text_path}")
+
+
+def publish_notices(v: str) -> Path:
+    platform_name = {"win32": f"windows-{arch()}", "darwin": f"macos-{arch()}"}.get(
+        sys.platform, f"linux-{arch()}"
+    )
+    target = DIST / f"WeHatePDF-{v}-{platform_name}-THIRD_PARTY_NOTICES.txt"
+    shutil.copy2(BUILD / "third_party" / "THIRD_PARTY_NOTICES.txt", target)
+    return target
 
 
 def restore_tesseract_permissions() -> None:
@@ -362,6 +419,7 @@ def main() -> None:
     print(f"Building {APP_NAME} {v} for {sys.platform}/{arch()}")
     if not args.no_tesseract:
         prepare_tesseract()
+    prepare_third_party_notices()
     pyinstaller()
     restore_tesseract_permissions()
     if args.skip_package:
@@ -372,6 +430,7 @@ def main() -> None:
         outputs = package_macos(v)
     else:
         outputs = package_linux(v)
+    outputs.append(publish_notices(v))
     print("\nArtifacts:")
     for output in outputs:
         size = output.stat().st_size / 1024 / 1024 if output.exists() else 0

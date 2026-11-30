@@ -1133,6 +1133,10 @@ function applyLanguage() {
   if (updateInfo?.update_available) $("#update-text").textContent = t("updates.available", { version: updateInfo.latest });
   if (messageKey) showMessage(messageKey.key, messageKey.params);
   if (lastResult) showResult(lastResult);
+  if (aboutDialog.open) {
+    $("#about-version").textContent = appVersion ? t("about.version", { version: appVersion }) : "";
+    renderLicenses();
+  }
   if (currentTool === "metadata") fillMetadataForm();
   renderOcrStatus();
   renderAll();
@@ -1167,6 +1171,72 @@ async function checkForUpdates() {
   $("#update-text").textContent = t("updates.available", { version: updateInfo.latest });
   banner.hidden = false;
 }
+
+/* ───────────── About & licenses ───────────── */
+const aboutDialog = $("#about");
+let licenseData = null;
+
+async function openAbout() {
+  $("#about-version").textContent = appVersion ? t("about.version", { version: appVersion }) : "";
+  aboutDialog.showModal();
+  if (!licenseData) {
+    try {
+      licenseData = await (await api("/api/licenses")).json();
+    } catch {
+      $("#licenses-list").replaceChildren(el("p", "muted", t("error.generic")));
+      return;
+    }
+    $("#app-license").textContent = licenseData.app_license || "MIT License";
+  }
+  renderLicenses();
+}
+
+function renderLicenses() {
+  if (!licenseData) return;
+  const query = $("#licenses-search").value.trim().toLowerCase();
+  const components = licenseData.components.filter((component) => !query
+    || `${component.name} ${component.license} ${component.files.join(" ")}`.toLowerCase().includes(query));
+  $("#licenses-count").textContent = t("about.count", { count: licenseData.components.length });
+  const list = $("#licenses-list");
+  list.replaceChildren();
+  if (!components.length) {
+    list.append(el("p", "muted", t("about.empty")));
+    return;
+  }
+  components.forEach((component) => {
+    const item = el("details", "license-item");
+    const summary = el("summary");
+    summary.append(
+      el("b", "", component.name),
+      el("span", "", component.version || ""),
+      el("span", "kind", t(component.kind === "native" ? "about.native" : "about.python")),
+      el("em", "", component.license),
+    );
+    item.append(summary);
+    // License texts are rendered lazily: the full inventory is several hundred KB.
+    item.addEventListener("toggle", () => {
+      if (!item.open || item.dataset.rendered) return;
+      item.dataset.rendered = "1";
+      const detail = el("div", "license-detail");
+      if (component.url) detail.append(el("span", "", `${t("about.homepage")}: ${component.url}`));
+      if (component.files.length) detail.append(el("span", "", `${t("about.files")}: ${component.files.join(", ")}`));
+      if (component.note) detail.append(el("span", "", component.note));
+      component.texts.forEach((text) => {
+        detail.append(el("h4", "", text.title));
+        detail.append(el("pre", "", text.spdx ? licenseData.standard_texts[text.spdx] : text.text));
+      });
+      item.append(detail);
+    });
+    list.append(item);
+  });
+}
+
+$("#about-open").addEventListener("click", openAbout);
+$("#about-close").addEventListener("click", () => aboutDialog.close());
+aboutDialog.addEventListener("click", (event) => {
+  if (event.target === aboutDialog) aboutDialog.close(); // click on the backdrop
+});
+$("#licenses-search").addEventListener("input", renderLicenses);
 
 /* ───────────── External links ───────────── */
 // In the desktop window, open web links (donations, releases) in the system browser.

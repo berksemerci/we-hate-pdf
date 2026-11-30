@@ -26,7 +26,11 @@ APP_NAME = "We Hate PDF"
 EXE_NAME = APP_NAME if (IS_WIN or IS_MAC) else "we-hate-pdf"
 BUNDLE_ID = "io.github.berksemerci.wehatepdf"
 
-datas = [(str(SOURCE / "static"), "we_hate_pdf/static")]
+datas = [
+    (str(SOURCE / "static"), "we_hate_pdf/static"),
+    (str(SOURCE / "licenses"), "we_hate_pdf/licenses"),
+    (str(PROJECT_ROOT / "LICENSE"), "we_hate_pdf"),
+]
 datas += collect_data_files("webview")
 binaries = []
 hiddenimports = collect_submodules("uvicorn") + collect_submodules(
@@ -51,6 +55,11 @@ if (TESSERACT_BUNDLE / "tessdata").is_dir():
         if path.is_file():
             target = Path("tesseract") / path.relative_to(TESSERACT_BUNDLE).parent
             datas.append((str(path), str(target)))
+
+# Third-party license inventory written by scripts/build.py (About -> licenses).
+THIRD_PARTY = PROJECT_ROOT / "build" / "third_party"
+if THIRD_PARTY.is_dir():
+    datas.append((str(THIRD_PARTY), "we_hate_pdf/third_party"))
 
 # Only bundle the webview backend that the current platform actually uses.
 excludes = ["pytest", "ruff", "tkinter", "PyQt5", "PyQt6", "PySide2", "gi"]
