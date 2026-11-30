@@ -56,11 +56,6 @@ if (TESSERACT_BUNDLE / "tessdata").is_dir():
             target = Path("tesseract") / path.relative_to(TESSERACT_BUNDLE).parent
             datas.append((str(path), str(target)))
 
-# Third-party license inventory written by scripts/build.py (About -> licenses).
-THIRD_PARTY = PROJECT_ROOT / "build" / "third_party"
-if THIRD_PARTY.is_dir():
-    datas.append((str(THIRD_PARTY), "we_hate_pdf/third_party"))
-
 # Only bundle the webview backend that the current platform actually uses.
 excludes = ["pytest", "ruff", "tkinter", "PyQt5", "PyQt6", "PySide2", "gi"]
 if not sys.platform.startswith("linux"):
@@ -79,6 +74,13 @@ a = Analysis(
     noarchive=False,
     optimize=1,
 )
+
+# License inventory of exactly what is bundled (About -> Open source licenses).
+sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+import notices  # noqa: E402
+
+for generated in notices.generate([(dest, src) for dest, src, _kind in a.binaries]):
+    a.datas.append((f"we_hate_pdf/third_party/{generated.name}", str(generated), "DATA"))
 
 pyz = PYZ(a.pure)
 

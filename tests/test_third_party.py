@@ -114,3 +114,22 @@ def test_vcpkg_components_read_copyright_and_spdx(tmp_path):
     assert components["Leptonica (leptonica)"].license == "BSD-2-Clause"  # from the mapping
     assert components["Leptonica (leptonica)"].version == "1.87.0"
     assert third_party.copyleft_violations(list(components.values()), "win32") == []
+
+
+def test_classify_bundled_binaries(tmp_path):
+    import sys
+    from pathlib import Path
+
+    import PIL
+
+    pil_file = next(Path(PIL.__file__).parent.glob("_imaging*"))
+    python_dll = next(iter(Path(sys.base_prefix).glob("*.dll")), None) or Path(sys.executable)
+    stray = tmp_path / "libmystery.so.1"
+    stray.write_bytes(b"x")
+    dists, natives = third_party.classify_bundled_binaries([
+        (f"PIL/{pil_file.name}", str(pil_file)),
+        (python_dll.name, str(python_dll)),
+        ("libmystery.so.1", str(stray)),
+    ])
+    assert [d.metadata["Name"].lower() for d in dists] == ["pillow"]
+    assert natives == [("libmystery.so.1", str(stray))]

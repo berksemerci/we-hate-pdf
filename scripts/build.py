@@ -12,6 +12,7 @@ Outputs (in dist/):
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import platform
 import re
@@ -239,32 +240,15 @@ def prepare_tesseract() -> None:
     print(f"Bundled Tesseract from {exe} ({size / 1024 / 1024:.1f} MB)")
 
 
-def prepare_third_party_notices() -> None:
-    """Write the license inventory that is bundled into the app and published."""
-    sys.path.insert(0, str(ROOT / "src"))
-    from we_hate_pdf import third_party
-
-    bundle = BUILD / "tesseract"
-    library_files = [
-        path.name for path in bundle.rglob("*")
-        if path.is_file() and "tessdata" not in path.parts and path.name not in COVERED_FILES
-    ] if bundle.is_dir() else []
-    license_files = {}
-    for name, source in LIBRARY_SOURCES.items():
-        found = (
-            third_party.debian_copyright(source) if sys.platform.startswith("linux")
-            else third_party.homebrew_license(source)
-        )
-        if found:
-            license_files[name] = found
-    # Release builds must account for every component; local builds only warn.
-    inventory = third_party.build_inventory(
-        library_files, license_files, strict=bool(env("CI")), extra_components=VCPKG_COMPONENTS
-    )
-    output = BUILD / "third_party"
-    shutil.rmtree(output, ignore_errors=True)
-    _json_path, text_path = third_party.write_inventory(output, inventory)
-    print(f"Third-party notices: {len(inventory['components'])} components -> {text_path}")
+def write_tesseract_meta() -> None:
+    """Hand the OCR bundle details to the notices step that runs inside PyInstaller."""
+    meta = {
+        "library_sources": LIBRARY_SOURCES,
+        "vcpkg_dir": env("VCPKG_INSTALLED_DIR") if VCPKG_COMPONENTS else "",
+        "covered_files": sorted(COVERED_FILES),
+    }
+    BUILD.mkdir(exist_ok=True)
+    (BUILD / "tesseract-meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
 
 def publish_notices(v: str) -> Path:
@@ -437,7 +421,7 @@ def main() -> None:
     print(f"Building {APP_NAME} {v} for {sys.platform}/{arch()}")
     if not args.no_tesseract:
         prepare_tesseract()
-    prepare_third_party_notices()
+    write_tesseract_meta()  # always, so a stale file from an earlier build is replaced
     pyinstaller()
     restore_tesseract_permissions()
     if args.skip_package:

@@ -9,11 +9,12 @@ Python packages plus the curated native components below.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
-from importlib.metadata import PackageNotFoundError, distribution
+from importlib.metadata import PackageNotFoundError, distribution, distributions
 from pathlib import Path
 
 from . import __version__
@@ -225,6 +226,10 @@ NATIVE_LIBRARIES: list[tuple[str, dict]] = [
      ["Apache-2.0"])),
     (r"^(lib)?icu", _native("ICU", "Unicode-3.0", "https://icu.unicode.org/", ["Unicode-3.0"])),
     (r"^libffi", _native("libffi", "MIT", "https://sourceware.org/libffi/", ["MIT"])),
+    (r"^(vcruntime|msvcp|concrt|ucrtbase|api-ms-win-)", _native(
+        "Microsoft Visual C++ Runtime / Universal CRT", "LicenseRef-Microsoft-Redistributable",
+        "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files", [],
+        "Redistributed under the Microsoft Visual C++ Redistributable license terms.")),
     (r"^libxml2", _native("libxml2", "MIT", "https://gitlab.gnome.org/GNOME/libxml2", ["MIT"])),
 ]
 
@@ -294,13 +299,6 @@ def platform_components(target: str = sys.platform) -> list[Component]:
             note="Copyright (C) Microsoft Corporation. The WebView2 runtime itself is part "
                  "of Windows and is not distributed with this app.",
             texts=[spdx_text("BSD-3-Clause")],
-        ))
-        components.append(Component(
-            "Microsoft Visual C++ Runtime / Universal CRT", "LicenseRef-Microsoft-Redistributable",
-            url="https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
-            kind="native",
-            note="VCRUNTIME140*.dll, ucrtbase.dll and api-ms-win-*.dll are redistributed under "
-                 "the Microsoft Visual C++ Redistributable license terms.",
         ))
     if target.startswith("linux"):
         components.append(qt_component())
@@ -381,6 +379,31 @@ COPYLEFT_ALLOWED = {
 LINUX_SYSTEM_PACKAGES = [r"^libstdc\+\+6\b", r"^libgcc-s1\b"]
 
 
+COPYLEFT_HEADER_RE = re.compile(
+    r"GNU (LESSER |LIBRARY |AFFERO )?GENERAL PUBLIC LICENSE", re.I
+)
+# Components whose license files include a GPL text only as one option of a dual license,
+# with the permissive option chosen: name pattern -> the option we use.
+DUAL_LICENSE_CHOICES: dict[str, str] = {}
+
+
+GCC_EXCEPTION_RE = re.compile(r"GCC RUNTIME LIBRARY EXCEPTION", re.I)
+
+
+def copyleft_text(component: Component) -> bool:
+    """True if one of the component's own license texts is a GNU (L)GPL text.
+
+    Texts that carry the GCC Runtime Library Exception (libgcc / libstdc++) are
+    exempt: the exception removes the source-code obligation for programs using them.
+    """
+    for text in component.texts:
+        body = text.get("text", "")
+        head = body[:600]
+        if COPYLEFT_HEADER_RE.search(head) and not GCC_EXCEPTION_RE.search(head):
+            return True
+    return False
+
+
 def copyleft_violations(components: list[Component], target: str = sys.platform) -> list[str]:
     allowed = COPYLEFT_ALLOWED["all"] + (
         COPYLEFT_ALLOWED["linux"] if target.startswith("linux") else []
@@ -389,8 +412,12 @@ def copyleft_violations(components: list[Component], target: str = sys.platform)
     for component in components:
         if any(re.search(pattern, component.name) for pattern in allowed):
             continue
+        if any(re.search(pattern, component.name) for pattern in DUAL_LICENSE_CHOICES):
+            continue
         if "GPL" in component.license.upper():
             problems.append(f"{component.name} ({component.license})")
+        elif copyleft_text(component):
+            problems.append(f"{component.name} (license text is a GNU GPL/LGPL)")
         elif (
             target.startswith("linux")
             and "Debian/Ubuntu package" in component.note
@@ -435,13 +462,59 @@ def vcpkg_components(installed_dir: Path) -> list[Component]:
     return components
 
 
+def _path_key(path) -> str:
+    return os.path.normcase(os.path.abspath(str(path)))
+
+
+def classify_bundled_binaries(
+    binaries: list[tuple[str, str]],
+) -> tuple[list, list[tuple[str, str]]]:
+    """Sort every native file PyInstaller bundled by where it came from.
+
+    Returns (Python distributions that own some of the files, other native files as
+    (file name, source path)). Files from the Python installation itself are covered
+    by the "Python" component and are not returned.
+    """
+    owners: dict[str, object] = {}
+    for dist in distributions():
+        for file in dist.files or []:
+            owners[_path_key(dist.locate_file(file))] = dist
+    python_roots = {_path_key(Path(root).resolve()) for root in (sys.base_prefix, sys.prefix)}
+    dists: dict[str, object] = {}
+    natives: list[tuple[str, str]] = []
+    for destination, source in binaries:
+        key = _path_key(source)
+        resolved = _path_key(Path(source).resolve())
+        owner = owners.get(key) or owners.get(resolved)
+        info = match_library(Path(destination).name)
+        if owner is not None:
+            dists[_normal(owner.metadata["Name"])] = owner
+        elif info and info["name"].startswith("Microsoft Visual C++"):
+            # Shipped inside the Python folder, but licensed by Microsoft: list it separately.
+            natives.append((Path(destination).name, source))
+        elif any(resolved.startswith(root + os.sep) for root in python_roots):
+            continue
+        else:
+            natives.append((Path(destination).name, source))
+    return list(dists.values()), natives
+
+
 def build_inventory(
     library_files: list[str] | None = None,
     license_files: dict[str, dict] | None = None,
     strict: bool = False,
     extra_components: list[Component] | None = None,
+    bundled_dists: list | None = None,
 ) -> dict:
-    python = [python_component(dist) for dist in python_closure()]
+    closure = python_closure()
+    known = {_normal(dist.metadata["Name"]) for dist in closure}
+    # Packages PyInstaller bundled although they are not declared dependencies.
+    closure += [
+        dist for dist in bundled_dists or []
+        if _normal(dist.metadata["Name"]) not in known
+        and _normal(dist.metadata["Name"]) not in {_normal(APP_DIST), "pyinstaller"}
+    ]
+    python = [python_component(dist) for dist in closure]
     natives, unknown = native_library_components(library_files or [], license_files)
     natives = sorted(natives + list(extra_components or []), key=lambda item: item.name.lower())
     missing = [item.name for item in python if not item.texts]
@@ -531,13 +604,18 @@ def load_inventory() -> dict:
 
 def debian_copyright(library_path: str) -> dict | None:
     """Find the Debian/Ubuntu package that owns a library and read its copyright file."""
-    try:
-        owner = subprocess.run(
-            ["dpkg", "-S", str(Path(library_path).resolve())],
-            capture_output=True, text=True, check=False,
-        ).stdout
-    except OSError:
-        return None
+    owner = ""
+    candidates = [str(library_path), str(Path(library_path).resolve())]
+    candidates += [path.replace("/usr/lib/", "/lib/", 1) for path in candidates]
+    for candidate in dict.fromkeys(candidates):
+        try:
+            owner = subprocess.run(
+                ["dpkg", "-S", candidate], capture_output=True, text=True, check=False,
+            ).stdout
+        except OSError:
+            return None
+        if owner:
+            break
     match = re.match(r"([^:\s]+)", owner or "")
     if not match:
         return None
