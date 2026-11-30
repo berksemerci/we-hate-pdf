@@ -6,9 +6,10 @@ third-party software, each distributed under its own license.
 ## Where to find the full license texts
 
 The exact list of components — with versions, bundled file names and the complete license texts —
-is generated automatically for every platform package by `scripts/build.py`
-(`src/we_hate_pdf/third_party.py`). The release workflow fails if any bundled component has no
-known license. You can read it:
+is generated automatically for every platform package from the files PyInstaller actually
+bundles (`scripts/notices.py`, `src/we_hate_pdf/third_party.py`). Every bundled native file must
+map to a known component, and license texts are scanned for the GNU GPL/LGPL. The release
+workflow fails on unknown, unlicensed or disallowed copyleft components. You can read it:
 
 - **In the app:** sidebar ⓘ → *About and licenses* → *Open source licenses*
 - **On the release page:** `WeHatePDF-<version>-<platform>-THIRD_PARTY_NOTICES.txt`
@@ -63,8 +64,11 @@ The Windows OCR engine is built from source with [vcpkg](https://vcpkg.io/) as a
 | Qt 6 / Qt for Python (PySide6, Shiboken6), incl. Qt WebEngine (Chromium) | LGPL-3.0-only |
 | QtPy | MIT |
 | GCC runtime (libstdc++, libgcc) | GPL-3.0-or-later WITH GCC Runtime Library Exception |
+| X11 helper libraries Qt needs (xcb-util family, xkbcommon-x11) | MIT |
 
 The Linux OCR engine is built from source with vcpkg, statically linked like on Windows.
+Other desktop system libraries (GLib, GTK, X11, fontconfig, NSS, D-Bus, …) are **not**
+redistributed: the app loads them from your Linux system, as other AppImages do.
 
 ## LGPL and GPL components
 
@@ -74,10 +78,18 @@ are covered by their exceptions).
 
 The **Linux package** uses Qt 6 / Qt for Python under the **LGPL-3.0**. Qt is shipped unmodified,
 as separate shared libraries that you may replace with your own builds (extract the AppImage with
-`--appimage-extract`). The package notices name the exact Qt version and link to its official
-source code, e.g. `https://download.qt.io/official_releases/qt/<major.minor>/<version>/single/` and
-`https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-<version>-src/`.
-For questions, open an issue at <https://github.com/berksemerci/we-hate-pdf/issues>.
+`--appimage-extract`). The complete corresponding source code of the exact Qt and Qt for Python
+version is mirrored on this project's releases as `qt-source-<version>` (for example
+[qt-source-6.12.0](https://github.com/berksemerci/we-hate-pdf/releases/tag/qt-source-6.12.0)),
+and the Linux package notices link to it.
+
+## Earlier releases
+
+The downloads of **1.1.0 and 1.1.1** (all platforms) and the **Linux** downloads of **1.1.3** were
+withdrawn on 30 November 2026: they lacked complete license notices and contained GPL/LGPL
+libraries without their source code. Their release pages list those components. If you
+downloaded one of these packages and need the corresponding source code, open an issue at
+<https://github.com/berksemerci/we-hate-pdf/issues> and it will be provided.
 
 ## Trademarks
 
